@@ -1452,6 +1452,7 @@ async function saveToCloud() {
         localStorage.setItem(LOCAL_KEY, JSON.stringify(appData));
         autoDownloadBackup();
         renderApp();
+        try { alert('⚠️ HINDI na-save sa Cloud ang pagbabago (' + (err.code || err.message) + '). Hindi ito mananatili kapag nag-refresh. Subukan ulit.'); } catch (_) {}
     }
 }
 
@@ -2387,11 +2388,13 @@ window.processRestock = async function(storeIdx, reqIdx, qty, reqStyle, isApprov
     const timestamp = new Date().toLocaleString();
     const style = reqStyle || 'Ordinary';
     const req = item.activeRequests[reqIdx] || {};
+    qty = Number(req.qty) || Number(qty) || 0;
+    if (qty <= 0) { alert('Hindi ma-approve: walang wastong dami ang request na ito.'); return; }
 
     if (isApproved) {
-        if (appData.homeStock[style] < qty) {
-            alert(`Hindi ma-approve: Kulang ang stock sa Home inventory para sa ${style} (${appData.homeStock[style]} pcs lamang ang available, ${qty} pcs ang kailangan). Ang request ay nananatili.`);
-            return;
+        if (!appData.homeStock) appData.homeStock = { Ordinary: 0, Premium: 0 };
+        if ((appData.homeStock[style] || 0) < qty) {
+            if (!(await confirm(`Kulang ang stock sa Home inventory para sa ${style} (${appData.homeStock[style] || 0} pcs lamang, ${qty} pcs ang hiningi).\n\nI-approve pa rin? (Idagdag mo na lang ang stock sa Home mamaya.)`))) return;
         }
 
         // BERIPIKASYON NG PRESYO bago i-approve
