@@ -355,10 +355,9 @@ body.touring{padding-bottom:300px}body.touring .drawer-body{padding-bottom:320px
         <div class="form-group"><label>Personal Active Email Address (sarili mong aktibong email):</label><input type="email" id="inqEmail" placeholder="Ilagay ang sarili mong aktibong Gmail/email" autocomplete="email" required></div>
         <div class="form-group"><label>Lokasyon / Address:</label><input type="text" id="inqAddress" placeholder="Hal. Brgy. Osiao, Sorsogon" required></div>
         <div class="form-group" id="areaGroup">
-          <label>📍 Piliin ang Area Mo (Tagasaan ka?):</label>
-          <input type="hidden" id="inqArea" value="">
-          <div id="areaToggle" class="broom-style-toggle" role="group" aria-label="Piliin ang Area" style="flex-wrap:wrap;"></div>
-          <p class="hint" style="margin:0;">💲 Nag-iiba ang Supplier Price ayon sa area. Makikita ang presyo sa mga larawan ng walis sa ibaba.</p>
+          <label for="inqArea">📍 Area Mo (Bayan/Lungsod at Probinsya):</label>
+          <input type="text" id="inqArea" placeholder="Hal. Calamba, Laguna" autocomplete="off" required>
+          <p class="hint" style="margin:6px 0 0;">💲 Ayon sa area mo ang Supplier Price na makikita sa mga larawan ng walis sa ibaba.</p>
         </div>
 
         <!-- Mga larawang kailangan (1 Valid ID at Store Front) -->
@@ -822,9 +821,9 @@ var D={
 'Gumawa ng iyong sariling password':'Create your own password',
 'Numero ng Telepono / GCash:':'Phone Number / GCash:',
 'Lokasyon / Address:':'Location / Address:',
-'📍 Piliin ang Area Mo (Tagasaan ka?):':'📍 Choose Your Area (Where are you from?):',
-'💲 Nag-iiba ang Supplier Price ayon sa area. Makikita ang presyo sa mga larawan ng walis sa ibaba.':'💲 The Supplier Price depends on your area. The price is shown on the broom photos below.',
-'📍 Sorsogon City':'📍 Sorsogon City','📍 Ibang Bayan sa Sorsogon':'📍 Other Towns in Sorsogon','📍 Labas ng Sorsogon':'📍 Outside Sorsogon',
+'📍 Area Mo (Bayan/Lungsod at Probinsya):':'📍 Your Area (Town/City and Province):',
+'💲 Ayon sa area mo ang Supplier Price na makikita sa mga larawan ng walis sa ibaba.':'💲 The Supplier Price shown on the broom photos below depends on your area.',
+'Ilagay ang area mo (bayan/lungsod at probinsya).':'Enter your area (town/city and province).',
 '📇 1 Valid ID ng May-ari (litrato ng harap):':'📇 1 Valid ID of the Owner (photo of the front):',
 '🏪 Upload your Store Front (litrato ng tindahan):':'🏪 Upload your Store Front (photo of the store):',
 '🔒 Para lang sa beripikasyon ng Admin ang mga larawang ito at hindi makikita ng ibang tao.':'🔒 These photos are only for the Admin\'s verification and cannot be seen by anyone else.',
@@ -1239,15 +1238,42 @@ async function findImage(base) {
 }
 // Presyo ng Supplier na ipinapakita sa unang larawan (display lang; hindi nito binabago ang presyo ng mga kasalukuyang client)
 const STANDARD_PRICES = { Ordinary: 150, Premium: 160 };
-// ===== AREA / LUGAR NG APPLICANT =====
-// Supplier Price bawat area. BAGUHIN DITO ang mga area at presyo (dapat pareho sa admin.html).
-const AREAS = [
-  { key: 'Sorsogon City',          prices: { Ordinary: 150, Premium: 160 } },
-  { key: 'Ibang Bayan sa Sorsogon', prices: { Ordinary: 155, Premium: 165 } },
-  { key: 'Labas ng Sorsogon',      prices: { Ordinary: 160, Premium: 170 } }
+// ===== PRESYO AYON SA LUGAR (HINDI IPINAKIKITA ANG LISTAHAN NG MGA ZONE SA CLIENT) =====
+// Itinatype ng applicant ang area niya. Kapag Sorsogon = ZONE 'sorsogon'; kapag iba = 'labas'.
+// BAGUHIN DITO ang mga presyo (dapat pareho sa admin.html).
+const ZONE_PRICES = {
+  sorsogon: { Ordinary: 150, Premium: 160 },
+  labas:    { Ordinary: 230, Premium: 260 }
+};
+// ╔══════════════════════════════════════════════════════════════╗
+// ║ LISTAHAN NG MGA LUGAR NA SORSOGON PRICING (₱150 / ₱160)      ║
+// ║ Dito ka MANUAL maglalagay. Hindi ito nakikita ng mga client. ║
+// ║ Isang lugar bawat linya, nasa loob ng ' ' at may kuwit (,).  ║
+// ║ Hindi kailangan ang malaking letra. Kapag ang tinype na area ║
+// ║ ay may kahit isa sa mga salitang ito = Sorsogon pricing.     ║
+// ║ Kapag WALA sa listahan = ₱230 / ₱260 awtomatiko.             ║
+// ║ DAPAT PAREHO ANG LISTAHAN SA index.html AT admin.html.       ║
+// ╚══════════════════════════════════════════════════════════════╝
+const SORSOGON_PRICE_PLACES = [
+  'sorsogon',
+  'irosin',
+  'matnog',
+  'donsol',
+  'juban',
+  'bulusan',
+  'prieto diaz',
+  'osiao',
+  'gubat',
+  'bulan',
+  'castilla',
+  // ---- MAGDAGDAG DITO (isa-isang linya) ----
+  // 'pangalan ng lugar',
 ];
-const areaOf = key => AREAS.find(a => a.key === key) || AREAS[0];
-const formArea = () => { const h = $('inqArea'); return h && h.value ? h.value : AREAS[0].key; };
+const zoneOfArea = a => {
+  const t = String(a || '').toLowerCase();
+  return SORSOGON_PRICE_PLACES.some(w => { w = String(w).trim().toLowerCase(); return w && t.includes(w); }) ? 'sorsogon' : 'labas';
+};
+const formAreaText = () => { const h = $('inqArea'); return h ? h.value.trim() : ''; };
 // ===== SALES AGENT PARTNER =====
 const AGENT_PRICE_ADD = 10;      // dagdag sa Supplier Price ng Agent
 const AGENT_BONUS_PER_PC = 10;   // automatic na kita ng Agent bawat naibentang walis
@@ -1255,8 +1281,10 @@ const isAgentStore = st => !!st && st.applicantType === 'Sales Partner Agent';
 const formIsAgent = () => { const h = $('inqApplicantType'); return !!h && h.value === 'Sales Partner Agent'; };
 function stdPriceFor(style) {
   if (!STANDARD_PRICES[style]) return 0;
-  const area = window._catalogStore ? window._catalogStore.area : formArea();
-  const base = areaOf(area).prices[style] || STANDARD_PRICES[style];
+  let zone;
+  if (window._catalogStore) zone = window._catalogStore.priceZone || (window._catalogStore.area ? zoneOfArea(window._catalogStore.area) : 'sorsogon');
+  else { const t = formAreaText(); if (!t) return 0; zone = zoneOfArea(t); }
+  const base = (ZONE_PRICES[zone] || ZONE_PRICES.sorsogon)[style] || STANDARD_PRICES[style];
   const agent = window._catalogStore ? isAgentStore(window._catalogStore) : formIsAgent();
   return base + (agent ? AGENT_PRICE_ADD : 0);
 }
@@ -1318,7 +1346,7 @@ function showGallery() {
 window.openGallery = async function(style, idx) {
   galList = await getValidImages(style);
   galIdx = Math.min(idx || 0, galList.length - 1);
-  galTitle = style + ' Style Walis Tambo' + (STANDARD_PRICES[style] ? ' · ₱' + stdPriceFor(style) : '');
+  galTitle = style + ' Style Walis Tambo' + (STANDARD_PRICES[style] && stdPriceFor(style) ? ' · ₱' + stdPriceFor(style) : '');
   showGallery();
   $('imageModal').style.display = 'flex';
 };
@@ -1361,7 +1389,7 @@ function initGalleries() {
     if (STANDARD_PRICES[style]) {
       const badge = document.createElement('div');
       badge.className = 'gal-price';
-      badge.innerHTML = '<span>Presyo ng Supplier</span><b>₱' + stdPriceFor(style) + '</b> <small>/ piraso</small>';
+      badge.innerHTML = '<span>Presyo ng Supplier</span><b>' + priceLabel(style) + '</b> <small>/ piraso</small>';
       frame.appendChild(badge);
     }
     el.appendChild(frame);
@@ -1453,34 +1481,16 @@ window.selectApplicantType = function(type) {
   updateApplyButtons();
 };
 
+const priceLabel = style => { const p = stdPriceFor(style); return p ? '₱' + p : '—'; };
 function refreshFormPrices() {
   document.querySelectorAll('#applicationDrawer .style-gallery .gal-price b').forEach(b => {
     const g = b.closest('.style-gallery'); const st = g && g.dataset.style;
-    if (st && STANDARD_PRICES[st]) b.textContent = '₱' + stdPriceFor(st);
+    if (st && STANDARD_PRICES[st]) b.textContent = priceLabel(st);
   });
 }
-window.selectArea = function(key) {
-  const h = $('inqArea'); if (h) h.value = key;
-  document.querySelectorAll('#areaToggle .broom-toggle-btn').forEach(btn => {
-    const on = btn.dataset.area === key;
-    btn.classList.toggle('active', on);
-    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-  });
-  refreshFormPrices();
-};
-(function buildAreaButtons() {
-  const box = $('areaToggle'); if (!box) return;
-  AREAS.forEach(a => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'broom-toggle-btn';
-    b.dataset.area = a.key;
-    b.style.cssText = 'flex:1 1 100%!important;';
-    b.textContent = '📍 ' + a.key;
-    b.onclick = () => window.selectArea(a.key);
-    box.appendChild(b);
-  });
-  window.selectArea(AREAS[0].key);
+(function bindAreaInput() {
+  const el = $('inqArea'); if (!el) return;
+  el.addEventListener('input', refreshFormPrices);
 })();
 
 function updateApplyButtons() {
@@ -2102,13 +2112,15 @@ if (inquiryForm) {
     const contact = $('inqContact').value.trim();
     const email = $('inqEmail').value.trim().toLowerCase();
     const address = $('inqAddress').value.trim();
-    const area = areaOf(formArea()).key;
+    const area = $('inqArea').value.trim();
+    const priceZone = zoneOfArea(area);
     const styleType = $('inqStyleType').value;
     const initialQty = 5; // Fixed: min at max ay 5 pcs
     const message = $('inqMessage').value.trim();
     const applicantType = ($('inqApplicantType') && $('inqApplicantType').value === 'Sales Partner Agent') ? 'Sales Partner Agent' : 'Store Partner';
     const isAgent = applicantType === 'Sales Partner Agent';
 
+    if (!area) { alert('Ilagay ang area mo (bayan/lungsod at probinsya).'); return; }
     if (password.length < 6) { alert('Ang password ay dapat hindi bababa sa 6 na karakter.'); return; }
     if (isAgent && storeName.toLowerCase() === ownerName.toLowerCase()) { alert('Gumamit ng Alyas na HINDI katulad ng Real Name mo.'); return; }
 
@@ -2187,7 +2199,7 @@ if (inquiryForm) {
       if (!appData.pendingInquiries) appData.pendingInquiries = [];
       appData.pendingInquiries.push(Object.assign({
         storeName, ownerName, contact, email, address,
-        styleType, initialQty, message, idPath, storePath, applicantType, area, alias: isAgent ? storeName : '', accountCreated: true
+        styleType, initialQty, message, idPath, storePath, applicantType, area, priceZone, alias: isAgent ? storeName : '', accountCreated: true
       }, stamp()));
 
       const saved = await saveData();
@@ -2198,7 +2210,7 @@ if (inquiryForm) {
       }
       alert('Matagumpay na naisumite ang Digital Consignment aplikasyon kasama ang dami ng nais i-order at password!');
       inquiryForm.reset();
-      window.selectArea(AREAS[0].key);
+      refreshFormPrices();
       $('inqIdPrev').style.display = 'none';
       $('inqStorePrev').style.display = 'none';
       window.selectApplicantType('Store Partner');
@@ -2752,7 +2764,7 @@ login:[
  S('#inqContact',['Telepono / GCash','Phone / GCash'],['Ilagay ang numero mo, hal. 09123456789. Ito rin ang gagamitin para sa GCash.','Enter your number, e.g. 09123456789. It is also used for GCash.'],{g:1}),
  S('#inqEmail',['Email Address','Email Address'],['Gumamit ng sarili mong aktibong email. Dito ipapadala ang mga mahahalagang update.','Use your own active email. Important updates are sent here.'],{g:1}),
  S('#inqAddress',['Lokasyon / Address','Location / Address'],['Isulat ang kumpletong address ng tindahan mo, hal. Brgy. Osiao, Sorsogon.','Write your store\'s complete address, e.g. Brgy. Osiao, Sorsogon.'],{g:1}),
- S('#areaGroup',['Piliin ang Area','Choose Your Area'],['I-tap ang area kung saan ka nakatira. Magbabago ang Supplier Price na nakikita sa mga larawan ng walis ayon sa area.','Tap the area where you live. The Supplier Price shown on the broom photos changes based on your area.'],{}),
+ S('#areaGroup',['Ilagay ang Area Mo','Enter Your Area'],['I-type ang bayan/lungsod at probinsya mo, hal. Calamba, Laguna. Ayon dito lalabas ang Supplier Price sa mga larawan ng walis.','Type your town/city and province, e.g. Calamba, Laguna. The Supplier Price on the broom photos is based on it.'],{}),
  S('#inqIdFile',['Upload ng Valid ID','Upload a Valid ID'],['I-tap at pumili ng malinaw na litrato ng harap ng Valid ID. Lalabas ang preview. Admin lang ang makakakita nito.','Tap and choose a clear photo of the front of your Valid ID. A preview appears. Only the Admin can see it.'],{g:1}),
  S('#inqStoreFile',['Litrato ng Store Front','Store Front Photo'],['Mag-upload ng litrato ng harap ng tindahan mo. Para lang ito sa beripikasyon ng Admin.','Upload a photo of your storefront. It is used only for Admin verification.'],{g:1}),
  S('#broomStyleToggle',['Piliin ang Uri ng Walis','Choose Broom Style'],['I-tap ang 🧹 Ordinary (standard) o ⭐ Premium (makapal at matibay). Pwede ring i-tap ang card sa ilalim.','Tap 🧹 Ordinary (standard) or ⭐ Premium (thick and durable). You can also tap the cards below.']),
