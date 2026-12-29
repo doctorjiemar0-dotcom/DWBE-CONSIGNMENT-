@@ -630,7 +630,38 @@ window.toggleStoreSection = function(listId, btn) {
 const AGENT_PRICE_ADD = 10;
 const AGENT_BONUS_PER_PC = 10;
 const isAgentRec = (r) => !!r && r.applicantType === 'Sales Partner Agent';
-const stdPriceFor = (style, rec) => (STANDARD_PRICES[style] || 150) + (isAgentRec(rec) ? AGENT_PRICE_ADD : 0);
+// Presyo ayon sa lugar (dapat pareho sa index.html). Itinatype ng applicant ang area niya; Sorsogon = 'sorsogon', iba = 'labas'.
+const ZONE_PRICES = {
+  sorsogon: { Ordinary: 150, Premium: 160 },
+  labas:    { Ordinary: 230, Premium: 260 }
+};
+// ╔══════════════════════════════════════════════════════════════╗
+// ║ LISTAHAN NG MGA LUGAR NA SORSOGON PRICING (₱150 / ₱160)      ║
+// ║ Dito ka MANUAL maglalagay. Hindi ito nakikita ng mga client. ║
+// ║ Isang lugar bawat linya, nasa loob ng ' ' at may kuwit (,).  ║
+// ║ Hindi kailangan ang malaking letra. Kapag ang tinype na area ║
+// ║ ay may kahit isa sa mga salitang ito = Sorsogon pricing.     ║
+// ║ Kapag WALA sa listahan = ₱230 / ₱260 awtomatiko.             ║
+// ║ DAPAT PAREHO ANG LISTAHAN SA index.html AT admin.html.       ║
+// ╚══════════════════════════════════════════════════════════════╝
+const SORSOGON_PRICE_PLACES = [
+  'sorsogon',
+  'irosin',
+  'matnog',
+  'donsol',
+  'juban',
+  'bulusan',
+  'prieto diaz',
+  'osiao',
+  'gubat',
+  'bulan',
+  'castilla',
+  // ---- MAGDAGDAG DITO (isa-isang linya) ----
+  // 'pangalan ng lugar',
+];
+const zoneOfArea = a => { const t = String(a || '').toLowerCase(); return SORSOGON_PRICE_PLACES.some(w => { w = String(w).trim().toLowerCase(); return w && t.includes(w); }) ? 'sorsogon' : 'labas'; };
+const zoneOfRec = r => (r && (r.priceZone || (r.area ? zoneOfArea(r.area) : ''))) || 'sorsogon';
+const stdPriceFor = (style, rec) => ((ZONE_PRICES[zoneOfRec(rec)] || ZONE_PRICES.sorsogon)[style] || STANDARD_PRICES[style] || 150) + (isAgentRec(rec) ? AGENT_PRICE_ADD : 0);
 // Halaga ng benta ng isang uri: ang mga naitalang benta ay nasa presyong may discount noong benta; ang luma ay sa kasalukuyang presyo
 function subSalesValue(sub, sold) {
   const lq = Number(sub.soldValueQty) || 0;
@@ -1421,6 +1452,7 @@ async function saveToCloud() {
         localStorage.setItem(LOCAL_KEY, JSON.stringify(appData));
         autoDownloadBackup();
         renderApp();
+        try { alert('⚠️ HINDI na-save sa Cloud ang pagbabago (' + (err.code || err.message) + '). Hindi ito mananatili kapag nag-refresh. Subukan ulit.'); } catch (_) {}
     }
 }
 
@@ -1684,7 +1716,7 @@ function renderApp() {
                     ? `<strong>🤝 Alyas: ${inq.alias || inq.storeName}</strong> | 👤 Tunay na pangalan (pribado): <strong>${inq.ownerName}</strong><br>`
                     : `<strong>🏪 ${inq.storeName}</strong> (May-ari: ${inq.ownerName})<br>`}
                 📞 Contact: ${inq.contact} | 📧 Email: <strong style="color:#2e7d32;">${inq.email || 'Wala'}</strong><br>
-                📍 Address: <strong>${inq.address || 'Walang ibinigay na address'}</strong> | 🎁 Istilo: ${inq.styleType}<br>
+                📍 Address: <strong>${inq.address || 'Walang ibinigay na address'}</strong> | 🗺️ Area: <strong>${inq.area || 'Walang area'}</strong> (${zoneOfRec(inq) === 'labas' ? 'Labas ng Sorsogon' : 'Sorsogon'}) | 🎁 Istilo: ${inq.styleType}<br>
                 📦 Hiniling na Qty: <strong>${inq.initialQty || inq.qty || 5} pcs</strong><br>
                 💬 <strong>Mensahe/Inquiry:</strong> <span style="color:#333; font-style:italic;">"${inq.message || inq.notes || 'Walang mensahe'}"</span><br>
                 ${appPhotosHtml(inq.idPath, inq.storePath, inq.applicantType === 'Sales Partner Agent')}
@@ -2271,6 +2303,8 @@ window.approveInquiryWithPassword = async function(inqIdx) {
             idPath: inq.idPath || '',
             storePath: inq.storePath || '',
             applicantType: inq.applicantType || 'Store Partner',
+            area: inq.area || '',
+            priceZone: inq.priceZone || (inq.area ? zoneOfArea(inq.area) : ''),
             alias: inq.alias || '',
             agentBonusPerPc: isAgentRec(inq) ? AGENT_BONUS_PER_PC : 0,
             styleType: style,
@@ -2354,11 +2388,13 @@ window.processRestock = async function(storeIdx, reqIdx, qty, reqStyle, isApprov
     const timestamp = new Date().toLocaleString();
     const style = reqStyle || 'Ordinary';
     const req = item.activeRequests[reqIdx] || {};
+    qty = Number(req.qty) || Number(qty) || 0;
+    if (qty <= 0) { alert('Hindi ma-approve: walang wastong dami ang request na ito.'); return; }
 
     if (isApproved) {
-        if (appData.homeStock[style] < qty) {
-            alert(`Hindi ma-approve: Kulang ang stock sa Home inventory para sa ${style} (${appData.homeStock[style]} pcs lamang ang available, ${qty} pcs ang kailangan). Ang request ay nananatili.`);
-            return;
+        if (!appData.homeStock) appData.homeStock = { Ordinary: 0, Premium: 0 };
+        if ((appData.homeStock[style] || 0) < qty) {
+            if (!(await confirm(`Kulang ang stock sa Home inventory para sa ${style} (${appData.homeStock[style] || 0} pcs lamang, ${qty} pcs ang hiningi).\n\nI-approve pa rin? (Idagdag mo na lang ang stock sa Home mamaya.)`))) return;
         }
 
         // BERIPIKASYON NG PRESYO bago i-approve
