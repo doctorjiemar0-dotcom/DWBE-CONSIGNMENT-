@@ -353,7 +353,7 @@ body.touring{padding-bottom:300px}body.touring .drawer-body{padding-bottom:320px
         <div class="form-group"><label>Sariling Password (Para sa Portal Login):</label><div class="pw-wrapper"><input type="password" id="inqPassword" placeholder="Gumawa ng iyong sariling password (hindi bababa sa 6 na karakter)" minlength="6" required><button type="button" class="pw-toggle-btn" aria-label="Ipakita o itago ang password" onclick="togglePasswordVisibilityField('inqPassword', this)">👁️</button></div></div>
         <div class="form-group"><label>Numero ng Telepono / GCash:</label><input type="text" id="inqContact" placeholder="Hal. 09123456789" required></div>
         <div class="form-group"><label>Personal Active Email Address (sarili mong aktibong email):</label><input type="email" id="inqEmail" placeholder="Ilagay ang sarili mong aktibong Gmail/email" autocomplete="email" required></div>
-        <div class="form-group"><label>Lokasyon / Address:</label><input type="text" id="inqAddress" placeholder="Hal. Brgy. Osiao, Sorsogon" required></div>
+        <div class="form-group"><label for="inqAddress">🏘️ Barangay (Brgy.):</label><input type="text" id="inqAddress" placeholder="Hal. Brgy. Osiao" autocomplete="off" required></div>
         <div class="form-group" id="areaGroup">
           <label for="inqArea">📍 Area Mo (Bayan/Lungsod at Probinsya):</label>
           <input type="text" id="inqArea" placeholder="Hal. Calamba, Laguna" autocomplete="off" required>
@@ -821,6 +821,7 @@ var D={
 'Gumawa ng iyong sariling password':'Create your own password',
 'Numero ng Telepono / GCash:':'Phone Number / GCash:',
 'Lokasyon / Address:':'Location / Address:',
+'🏘️ Barangay (Brgy.):':'🏘️ Barangay (Brgy.):',
 '📍 Area Mo (Bayan/Lungsod at Probinsya):':'📍 Your Area (Town/City and Province):',
 '💲 Ayon sa area mo ang Supplier Price na makikita sa mga larawan ng walis sa ibaba.':'💲 The Supplier Price shown on the broom photos below depends on your area.',
 'Ilagay ang area mo (bayan/lungsod at probinsya).':'Enter your area (town/city and province).',
@@ -2111,8 +2112,9 @@ if (inquiryForm) {
     const password = $('inqPassword').value;
     const contact = $('inqContact').value.trim();
     const email = $('inqEmail').value.trim().toLowerCase();
-    const address = $('inqAddress').value.trim();
+    const brgy = $('inqAddress').value.trim();
     const area = $('inqArea').value.trim();
+    const address = brgy && area ? brgy + ', ' + area : (brgy || area);
     const priceZone = zoneOfArea(area);
     const styleType = $('inqStyleType').value;
     const initialQty = 5; // Fixed: min at max ay 5 pcs
@@ -2546,8 +2548,14 @@ function _renderClientDashboardInner(store) {
   transContainer.innerHTML = '';
   if (!store.transactionHistory) store.transactionHistory = [];
 
-  if (store.transactionHistory.length > 0) {
-    sortNewest(store.transactionHistory).forEach(({ x: tx }) => {
+  // Isama ang mga tala ng Admin (hal. pag-aprubang may dami ng piraso, restock, presyo, discount)
+  const adminHist = (store.history || []).filter(h => h && h.text).map(h => ({
+    type: 'Admin', text: h.text, date: h.date,
+    ts: typeof h.ts === 'number' ? h.ts : (typeof h.id === 'number' ? h.id : 0)
+  }));
+  const allTx = store.transactionHistory.concat(adminHist);
+  if (allTx.length > 0) {
+    sortNewest(allTx).forEach(({ x: tx }) => {
       transContainer.appendChild(recCard({
         color: '#00838f',
         tag: `[${tx.type}]`,
@@ -2763,7 +2771,7 @@ login:[
  S('#inqPassword',['Sariling Password','Your Own Password'],['Gumawa ng password na hindi bababa sa 6 na karakter. Ito ang gagamitin mo sa Login.','Create a password of at least 6 characters. You will use it to log in.'],{g:1}),
  S('#inqContact',['Telepono / GCash','Phone / GCash'],['Ilagay ang numero mo, hal. 09123456789. Ito rin ang gagamitin para sa GCash.','Enter your number, e.g. 09123456789. It is also used for GCash.'],{g:1}),
  S('#inqEmail',['Email Address','Email Address'],['Gumamit ng sarili mong aktibong email. Dito ipapadala ang mga mahahalagang update.','Use your own active email. Important updates are sent here.'],{g:1}),
- S('#inqAddress',['Lokasyon / Address','Location / Address'],['Isulat ang kumpletong address ng tindahan mo, hal. Brgy. Osiao, Sorsogon.','Write your store\'s complete address, e.g. Brgy. Osiao, Sorsogon.'],{g:1}),
+ S('#inqAddress',['Barangay','Barangay'],['Isulat dito ang barangay lang, hal. Brgy. Osiao. Ang bayan/lungsod at probinsya ay isusulat sa susunod na kahon.','Enter only your barangay here, e.g. Brgy. Osiao. The town/city and province go in the next box.'],{g:1}),
  S('#areaGroup',['Ilagay ang Area Mo','Enter Your Area'],['I-type ang bayan/lungsod at probinsya mo, hal. Calamba, Laguna. Ayon dito lalabas ang Supplier Price sa mga larawan ng walis.','Type your town/city and province, e.g. Calamba, Laguna. The Supplier Price on the broom photos is based on it.'],{}),
  S('#inqIdFile',['Upload ng Valid ID','Upload a Valid ID'],['I-tap at pumili ng malinaw na litrato ng harap ng Valid ID. Lalabas ang preview. Admin lang ang makakakita nito.','Tap and choose a clear photo of the front of your Valid ID. A preview appears. Only the Admin can see it.'],{g:1}),
  S('#inqStoreFile',['Litrato ng Store Front','Store Front Photo'],['Mag-upload ng litrato ng harap ng tindahan mo. Para lang ito sa beripikasyon ng Admin.','Upload a photo of your storefront. It is used only for Admin verification.'],{g:1}),
