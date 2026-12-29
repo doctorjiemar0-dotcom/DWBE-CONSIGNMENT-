@@ -152,22 +152,6 @@ label{font-size:.82rem;color:#31473a;margin-bottom:6px}
 .rec-x{background:none!important;border:none;color:#d32f2f;font-weight:bold;cursor:pointer;width:auto;min-height:0;padding:0 4px;margin:0;font-size:1rem;line-height:1}
 .rec .rec-btn{background-color:#2e7d32;padding:6px;font-size:.8rem;margin-top:6px}
 
-/* ===== Buyer QR: full screen ===== */
-#buyerQrFull{display:none;position:fixed;top:0;right:0;bottom:0;left:0;z-index:9600;background:linear-gradient(160deg,#4a148c,#7b1fa2 55%,#6a1b9a);color:#fff;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box;overflow-y:auto}
-#buyerQrFull.open{display:flex;animation:drawerSheetIn .25s ease}
-body.qr-full-open{overflow:hidden}
-#buyerQrFull .qf-title{font-size:1.15rem;font-weight:800;margin-bottom:4px}
-#buyerQrFull .qf-promo{background:#f2b632;color:#3b2a00;border-radius:999px;padding:6px 16px;font-weight:800;font-size:.95rem;margin:6px 0 14px}
-#buyerQrFull .qf-card{background:#fff;border-radius:18px;padding:14px;box-shadow:0 8px 28px rgba(0,0,0,.35);line-height:0}
-#buyerQrFull .qf-code{font-size:1.9rem;font-weight:800;letter-spacing:6px;margin-top:12px}
-#buyerQrFull .qf-status{font-size:1rem;font-weight:700;margin-top:6px;min-height:1.4em}
-#buyerQrFull .qf-timer{font-size:.8rem;opacity:.85;margin-top:2px}
-#buyerQrFull .qf-actions{display:flex;gap:10px;margin-top:16px;width:100%;max-width:420px}
-#buyerQrFull button{flex:1;width:auto;margin:0;padding:13px 10px;font-size:.95rem;font-weight:800;border-radius:12px;border:0;cursor:pointer}
-#buyerQrFull .qf-close{background:#fff;color:#4a148c}
-#buyerQrFull .qf-new{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.5)}
-#buyerQrFull .qf-done{display:none;flex-direction:column;align-items:center}
-#buyerQrFull .qf-bigicon{font-size:5rem;line-height:1.1}
 
 /* ===== Spinner sa application button habang nagbubukas ===== */
 .apply-btn-loading{pointer-events:none;opacity:.9}
@@ -217,6 +201,24 @@ body.qr-full-open{overflow:hidden}
 .pw-wrapper input{padding-right:42px}
 .pw-toggle-btn{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none!important;border:none!important;color:#666;font-size:1.1rem;padding:4px;cursor:pointer;width:auto!important;min-height:0!important;margin-top:0!important;box-shadow:none!important}
 .pw-toggle-btn:hover{color:#2e7d32}
+
+/* ===== Interactive Tutorial ===== */
+#tourFab{position:fixed;left:12px;bottom:14px;z-index:900;width:auto;margin:0;padding:10px 14px;border-radius:99px;background:#6a1b9a;color:#fff;font-size:.82rem;font-weight:800;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+#tourSpot{position:fixed;z-index:20100;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.62),0 0 0 3px #ffd54f inset;pointer-events:none;transition:all .25s ease}
+#tourBlock{position:fixed;inset:0;z-index:20090;background:transparent}
+#tourSheet{position:fixed;left:0;right:0;bottom:0;z-index:20200;background:#fff;border-radius:16px 16px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 18px rgba(0,0,0,.3);max-width:600px;margin:auto}
+#tourSheet h3{font-size:1rem;color:#2e7d32;margin-bottom:5px}
+#tourSheet p{font-size:.88rem;line-height:1.45;color:#333;margin-bottom:8px}
+#tourSheet .tdots{display:flex;gap:5px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}
+#tourSheet .tdots i{width:7px;height:7px;border-radius:50%;background:#cfd8dc}#tourSheet .tdots i.on{background:#2e7d32;width:18px;border-radius:99px}
+#tourSheet .tbtns{display:flex;gap:8px}
+#tourSheet .tbtns button{margin:0;padding:10px;font-size:.88rem;width:auto;flex:1}
+#tourSheet .tskip{background:#eceff1;color:#455a64;flex:none!important;padding:10px 14px!important}
+#tourSheet .tback{background:#78909c}
+#tourSheet .tcnt{font-size:.72rem;font-weight:800;color:#6a1b9a;text-align:right;margin-bottom:3px}
+#tourSheet .tbar{height:4px;background:#e0e0e0;border-radius:99px;overflow:hidden;margin-bottom:8px}#tourSheet .tbar b{display:block;height:100%;background:#2e7d32;transition:width .25s}
+body.touring{padding-bottom:300px}body.touring .drawer-body{padding-bottom:320px}
+@media print{#tourFab{display:none}}
 </style>
 </head>
 <body>
@@ -352,6 +354,12 @@ body.qr-full-open{overflow:hidden}
         <div class="form-group"><label>Numero ng Telepono / GCash:</label><input type="text" id="inqContact" placeholder="Hal. 09123456789" required></div>
         <div class="form-group"><label>Personal Active Email Address (sarili mong aktibong email):</label><input type="email" id="inqEmail" placeholder="Ilagay ang sarili mong aktibong Gmail/email" autocomplete="email" required></div>
         <div class="form-group"><label>Lokasyon / Address:</label><input type="text" id="inqAddress" placeholder="Hal. Brgy. Osiao, Sorsogon" required></div>
+        <div class="form-group" id="areaGroup">
+          <label>📍 Piliin ang Area Mo (Tagasaan ka?):</label>
+          <input type="hidden" id="inqArea" value="">
+          <div id="areaToggle" class="broom-style-toggle" role="group" aria-label="Piliin ang Area" style="flex-wrap:wrap;"></div>
+          <p class="hint" style="margin:0;">💲 Nag-iiba ang Supplier Price ayon sa area. Makikita ang presyo sa mga larawan ng walis sa ibaba.</p>
+        </div>
 
         <!-- Mga larawang kailangan (1 Valid ID at Store Front) -->
         <div class="form-group">
@@ -465,17 +473,6 @@ body.qr-full-open{overflow:hidden}
     <!-- ======== 2. STOCK AT BENTA ======== -->
     <div class="sec-title">Stock at Benta</div>
     <!-- Active Stock -->
-    <div class="card" id="buyerQrCard" style="border-left:4px solid #7b1fa2;">
-      <h2 style="color:#7b1fa2;">📲 Buyer QR · ₱5 Diskwento</h2>
-      <p style="font-size:.82rem;color:#555;margin:0 0 8px;">Ipa-scan ito sa buyer mo. Awtomatikong maitatala ang <strong>"May Bumili"</strong> at may <strong>₱5 bawas bawat piraso</strong> sa presyo.</p>
-      <div id="buyerQrBox" style="display:none;text-align:center;margin-bottom:8px;">
-        <div id="buyerQrCanvas" style="display:inline-block;background:#fff;padding:10px;border-radius:12px;border:2px solid #7b1fa2;"></div>
-        <div id="buyerQrCode" style="font-weight:800;letter-spacing:3px;color:#7b1fa2;margin-top:6px;"></div>
-        <div id="buyerQrStatus" style="font-size:.85rem;font-weight:bold;margin-top:4px;color:#444;"></div>
-        <button type="button" onclick="openBuyerQrFull()" style="background-color:#4a148c;margin-top:8px;">🔳 Buksan sa Full Screen</button>
-      </div>
-      <button type="button" id="buyerQrBtn" onclick="createBuyerQr()" style="background-color:#7b1fa2;">📲 Gumawa ng QR para sa Buyer</button>
-    </div>
 
     <div class="card">
       <h2>📦 Aktibong Stock at mga Paninda</h2>
@@ -551,11 +548,12 @@ body.qr-full-open{overflow:hidden}
           </select>
         </div>
         <div class="form-group">
-          <label>Dami ng Restock (Fixed: 5 pcs):</label>
-          <input type="number" id="restockQtyInput" value="5" min="5" max="5" readonly style="background:#eee;">
+          <label>Dami ng Restock (1–5 pcs bawat request):</label>
+          <input type="number" id="restockQtyInput" value="5" min="1" max="5" step="1" inputmode="numeric">
         </div>
+        <p id="restockQuota" class="hint" style="margin-bottom:8px;"></p>
         <p id="restockEmailLock" style="display:none;font-size:.8rem;color:#c62828;margin-bottom:6px;">🔒 Naka-lock ang restock. Ilagay muna ang iyong email sa seksyong "Email ng Tindahan".</p>
-        <p id="restockNotice" style="display:none;font-size:.8rem;color:#c62828;margin-bottom:6px;">Nakapag-request ka na ng uring ito ngayong buwan. Maaari kang mag-request muli sa susunod na buwan, o pumili ng ibang uri.</p>
+        <p id="restockNotice" style="display:none;font-size:.8rem;color:#c62828;margin-bottom:6px;">Hindi ka makakapag-request ngayon: may nakabinbin pang request para sa uring ito, o naabot mo na ang 3 restock request ngayong buwan.</p>
         <button type="button" id="restockSubmitBtn" onclick="submitRestockRequest()" style="background-color:#f57f17;font-size:.85rem;">Ipadala ang Request</button>
       </div>
     </div>
@@ -656,10 +654,10 @@ body.qr-full-open{overflow:hidden}
           <li style="margin-bottom:6px;">
             <strong>MONTHLY RESTOCK REQUESTS:</strong>
             Ang Store Partner ay makakapag-submit ng
-            <span class="y">ISANG (1) restock request bawat uri ng walis (Ordinary at Premium) bawat buwan</span>. Ibig sabihin, puwedeng mag-request ng 5 pcs ng Ordinary at 5 pcs ng Premium sa iisang buwan.
-            Ang minimum at maximum na dami ng restock per request ay
-            <span class="r">FIXED AT EXACTLY 5 PIECES (pcs) lamang</span>.
-            Kung kailangan ng mas maraming restock, maaaring isubmit ang bagong request sa susunod na buwan.
+            <span class="y">hanggang TATLONG (3) restock request bawat buwan</span>. Ibig sabihin, puwedeng mag-request ng hanggang 5 pcs ng Ordinary o Premium nang hanggang tatlong beses sa iisang buwan (isa-isa; hintayin munang matanggap ang nakabinbin na request ng parehong uri bago mag-request ulit).
+            Ang dami ng restock per request ay
+            <span class="r">MAXIMUM NA 5 PIECES (pcs) bawat request, bawat style</span>.
+            Kung kailangan ng mas maraming restock pagkatapos ng tatlong request, maaaring isubmit ang bagong request sa susunod na buwan.
             Ang
             <span class="y">Owner ay may diskresyon na aprubahan o tanggihan</span>
             ang restock request batay sa inventory availability at business conditions.
@@ -824,6 +822,9 @@ var D={
 'Gumawa ng iyong sariling password':'Create your own password',
 'Numero ng Telepono / GCash:':'Phone Number / GCash:',
 'Lokasyon / Address:':'Location / Address:',
+'📍 Piliin ang Area Mo (Tagasaan ka?):':'📍 Choose Your Area (Where are you from?):',
+'💲 Nag-iiba ang Supplier Price ayon sa area. Makikita ang presyo sa mga larawan ng walis sa ibaba.':'💲 The Supplier Price depends on your area. The price is shown on the broom photos below.',
+'📍 Sorsogon City':'📍 Sorsogon City','📍 Ibang Bayan sa Sorsogon':'📍 Other Towns in Sorsogon','📍 Labas ng Sorsogon':'📍 Outside Sorsogon',
 '📇 1 Valid ID ng May-ari (litrato ng harap):':'📇 1 Valid ID of the Owner (photo of the front):',
 '🏪 Upload your Store Front (litrato ng tindahan):':'🏪 Upload your Store Front (photo of the store):',
 '🔒 Para lang sa beripikasyon ng Admin ang mga larawang ito at hindi makikita ng ibang tao.':'🔒 These photos are only for the Admin\'s verification and cannot be seen by anyone else.',
@@ -854,7 +855,7 @@ var D={
 '📜 Opisyal na Kasunduan sa Consignment':'📜 Official Consignment Agreement',
 'Buksan':'Open','Itago':'Hide','Isara':'Close',
 'Piliin ang Uri ng Istilo:':'Choose Style Type:',
-'Dami ng Restock (Fixed: 5 pcs):':'Restock Quantity (Fixed: 5 pcs):',
+'Dami ng Restock (1–5 pcs bawat request):':'Restock Quantity (1–5 pcs per request):',
 'Ipadala ang Request':'Send Request','Ipadala':'Send',
 'Mensahe sa admin...':'Message to admin...',
 'Wala pang mensahe.':'No messages yet.',
@@ -889,6 +890,7 @@ var D={
 'Matagumpay na naipadala ang pending receipt sa Admin!':'The pending receipt was sent to Admin!',
 'Matagumpay na naisumite ang Digital Consignment aplikasyon kasama ang dami ng nais i-order at password!':'Your Digital Consignment application, with the order quantity and password, was submitted successfully!',
 'Mag-request ng restock na eksaktong 5 piraso?':'Request a restock of exactly 5 pieces?',
+'Ang dami ng restock ay dapat 1 hanggang 5 piraso lamang.':'The restock quantity must be 1 to 5 pieces only.',
 'Matagumpay na naipadala ang iyong kahilingan sa Admin!':'Your request was sent to Admin!',
 '🆕 May bagong bersyon ng app. I-update na?':'🆕 A new version of the app is available. Update now?',
 'I-update Ngayon':'Update Now','Mamaya':'Later',
@@ -897,7 +899,7 @@ var D={
 '✅ Na-approve — hintayin ang delivery':'✅ Approved — wait for delivery',
 '❌ Tinanggihan':'❌ Rejected',
 '📦 Natanggap na':'📦 Received',
-'Nakapag-request ka na ng uring ito ngayong buwan. Maaari kang mag-request muli sa susunod na buwan, o pumili ng ibang uri.':'You already requested this style this month. You can request again next month, or choose the other style.',
+'Hindi ka makakapag-request ngayon: may nakabinbin pang request para sa uring ito, o naabot mo na ang 3 restock request ngayong buwan.':'You cannot request right now: this style still has a pending request, or you have reached the 3 restock requests for this month.',
 'Mag-login gamit ang pangalan ng tindahan at password.':'Log in using your store name and password.',
 'Ilagay ang pangalan ng tindahan':'Enter the store name',
 'Ilagay ang password':'Enter your password',
@@ -967,7 +969,9 @@ var D={
 'Ilagay muna ang iyong email sa seksyong "Email ng Tindahan" bago mag-request ng restock.':'Please enter your email in the "Store Email" section before requesting a restock.'
 };
 var R=[
+[/^Mag-request ng restock na (\d+) piraso\?$/,'Request a restock of $1 pieces?'],
 [/^Hal\. /,'e.g. '],
+[/^Restock ngayong buwan: (\d+) \/ (\d+)$/,'Restocks this month: $1 / $2'],
 [/^(\d+) aktibo$/,'$1 active'],
 [/^(\d+) kabuuan$/,'$1 total'],
 [/^Dahilan: (.*)$/,'Reason: $1'],
@@ -1089,25 +1093,6 @@ apply();
 </script>
 
 <!-- Firebase SDKs -->
-<div id="buyerQrFull" role="dialog" aria-modal="true" aria-label="Buyer QR">
-  <div class="qf-main" id="buyerQrFullMain" style="display:flex;flex-direction:column;align-items:center;">
-    <div class="qf-title">📲 Ipa-scan sa Buyer</div>
-    <div class="qf-promo">🎟️ ₱5 OFF bawat walis</div>
-    <div class="qf-card"><div id="buyerQrFullCanvas"></div></div>
-    <div class="qf-code" id="buyerQrFullCode"></div>
-    <div class="qf-status" id="buyerQrFullStatus"></div>
-    <div class="qf-timer" id="buyerQrFullTimer"></div>
-  </div>
-  <div class="qf-done" id="buyerQrFullDone">
-    <div class="qf-bigicon" id="buyerQrFullIcon">✅</div>
-    <div class="qf-title" id="buyerQrFullDoneTitle">Naitala na!</div>
-    <div class="qf-status" id="buyerQrFullDoneText"></div>
-  </div>
-  <div class="qf-actions">
-    <button type="button" class="qf-close" onclick="closeBuyerQrFull()">✕ Isara</button>
-    <button type="button" class="qf-new" onclick="createBuyerQr()">↻ Bagong QR</button>
-  </div>
-</div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
@@ -1254,14 +1239,24 @@ async function findImage(base) {
 }
 // Presyo ng Supplier na ipinapakita sa unang larawan (display lang; hindi nito binabago ang presyo ng mga kasalukuyang client)
 const STANDARD_PRICES = { Ordinary: 150, Premium: 160 };
+// ===== AREA / LUGAR NG APPLICANT =====
+// Supplier Price bawat area. BAGUHIN DITO ang mga area at presyo (dapat pareho sa admin.html).
+const AREAS = [
+  { key: 'Sorsogon City',          prices: { Ordinary: 150, Premium: 160 } },
+  { key: 'Ibang Bayan sa Sorsogon', prices: { Ordinary: 155, Premium: 165 } },
+  { key: 'Labas ng Sorsogon',      prices: { Ordinary: 160, Premium: 170 } }
+];
+const areaOf = key => AREAS.find(a => a.key === key) || AREAS[0];
+const formArea = () => { const h = $('inqArea'); return h && h.value ? h.value : AREAS[0].key; };
 // ===== SALES AGENT PARTNER =====
 const AGENT_PRICE_ADD = 10;      // dagdag sa Supplier Price ng Agent
 const AGENT_BONUS_PER_PC = 10;   // automatic na kita ng Agent bawat naibentang walis
 const isAgentStore = st => !!st && st.applicantType === 'Sales Partner Agent';
 const formIsAgent = () => { const h = $('inqApplicantType'); return !!h && h.value === 'Sales Partner Agent'; };
 function stdPriceFor(style) {
-  const base = STANDARD_PRICES[style];
-  if (!base) return 0;
+  if (!STANDARD_PRICES[style]) return 0;
+  const area = window._catalogStore ? window._catalogStore.area : formArea();
+  const base = areaOf(area).prices[style] || STANDARD_PRICES[style];
   const agent = window._catalogStore ? isAgentStore(window._catalogStore) : formIsAgent();
   return base + (agent ? AGENT_PRICE_ADD : 0);
 }
@@ -1454,12 +1449,39 @@ window.selectApplicantType = function(type) {
   if (es) es.style.display = isAgent ? 'none' : '';
   if (ea) ea.style.display = isAgent ? '' : 'none';
   // I-update ang presyong nakikita sa mga larawan (Agent = +₱10)
+  refreshFormPrices();
+  updateApplyButtons();
+};
+
+function refreshFormPrices() {
   document.querySelectorAll('#applicationDrawer .style-gallery .gal-price b').forEach(b => {
     const g = b.closest('.style-gallery'); const st = g && g.dataset.style;
     if (st && STANDARD_PRICES[st]) b.textContent = '₱' + stdPriceFor(st);
   });
-  updateApplyButtons();
+}
+window.selectArea = function(key) {
+  const h = $('inqArea'); if (h) h.value = key;
+  document.querySelectorAll('#areaToggle .broom-toggle-btn').forEach(btn => {
+    const on = btn.dataset.area === key;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  refreshFormPrices();
 };
+(function buildAreaButtons() {
+  const box = $('areaToggle'); if (!box) return;
+  AREAS.forEach(a => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'broom-toggle-btn';
+    b.dataset.area = a.key;
+    b.style.cssText = 'flex:1 1 100%!important;';
+    b.textContent = '📍 ' + a.key;
+    b.onclick = () => window.selectArea(a.key);
+    box.appendChild(b);
+  });
+  window.selectArea(AREAS[0].key);
+})();
 
 function updateApplyButtons() {
   const agent = formIsAgent();
@@ -2080,6 +2102,7 @@ if (inquiryForm) {
     const contact = $('inqContact').value.trim();
     const email = $('inqEmail').value.trim().toLowerCase();
     const address = $('inqAddress').value.trim();
+    const area = areaOf(formArea()).key;
     const styleType = $('inqStyleType').value;
     const initialQty = 5; // Fixed: min at max ay 5 pcs
     const message = $('inqMessage').value.trim();
@@ -2164,7 +2187,7 @@ if (inquiryForm) {
       if (!appData.pendingInquiries) appData.pendingInquiries = [];
       appData.pendingInquiries.push(Object.assign({
         storeName, ownerName, contact, email, address,
-        styleType, initialQty, message, idPath, storePath, applicantType, alias: isAgent ? storeName : '', accountCreated: true
+        styleType, initialQty, message, idPath, storePath, applicantType, area, alias: isAgent ? storeName : '', accountCreated: true
       }, stamp()));
 
       const saved = await saveData();
@@ -2175,6 +2198,7 @@ if (inquiryForm) {
       }
       alert('Matagumpay na naisumite ang Digital Consignment aplikasyon kasama ang dami ng nais i-order at password!');
       inquiryForm.reset();
+      window.selectArea(AREAS[0].key);
       $('inqIdPrev').style.display = 'none';
       $('inqStorePrev').style.display = 'none';
       window.selectApplicantType('Store Partner');
@@ -2220,6 +2244,7 @@ function renderRestockStatus(store) {
     }));
   });
   note.style.display = restockBlocked(store, $('restockStyleType').value) ? 'block' : 'none';
+  const q = $('restockQuota'); if (q) q.textContent = 'Restock ngayong buwan: ' + Math.min(restockUsed(store), RESTOCK_MONTHLY_LIMIT) + ' / ' + RESTOCK_MONTHLY_LIMIT;
 }
 
 // ===== Email ng Tindahan (walang verification; kailangan para magamit ang Restock) =====
@@ -2281,7 +2306,6 @@ const isPersonalMsg = m => m && (m.kind === 'chat' || (!m.kind && !SYSTEM_MSG_RE
 // Render Dashboard
 function renderClientDashboard(store) {
   try { _renderClientDashboardInner(store); } finally { applyStoreLock(store); }
-  if (!_qrResumed) { _qrResumed = true; resumeBuyerQr(); }
 }
 
 // ===== LOCK: kapag Deactivated/Stopped ang tindahan, walang button na gagana maliban sa Logout (at pagbukas/pagtago ng mga seksyon) =====
@@ -2344,7 +2368,6 @@ function subSalesValueC(sub, sold) {
 function applyAgentPortalView(store) {
   const agent = isAgentStore(store);
   const show = (id, on) => { const el = $(id); if (el) el.style.display = on ? '' : 'none'; };
-  show('buyerQrCard', !agent);   // Buyer QR: para sa Consignment Store Partner lang
   show('agreementIntroP', !agent);
   show('agreementOl', !agent);
   show('agentAgreementBox', agent);
@@ -2374,205 +2397,6 @@ function applyAgentPortalView(store) {
       📅 Cut-off: <strong>araw-araw</strong> • Tira ngayon: ${st0.remaining} pcs<br>
       <small>Ikaw ang bahala sa retail price / patong (mark-up) mo. Sa iyo ang patong na iyon, bukod sa ₱${AGENT_BONUS_PER_PC} bawat benta.</small>`;
   }
-}
-
-// ===================== BUYER QR (₱5 diskwento) =====================
-// Gagawa ang distributor ng isang-beses-gamiting QR. Pag-scan ng buyer, awtomatikong magtatala ng "May Bumili" na may ₱5 bawas bawat piraso.
-const BUYER_QR_DISCOUNT = 5;                 // ₱ bawas bawat piraso
-const BUYER_QR_TTL_MS = 15 * 60 * 1000;      // 15 minuto ang bisa ng QR
-const BUYER_PAGE = 'buyer.html';             // nasa parehong folder/site ng portal na ito
-const QR_COLL = TEST_MODE ? 'buyer_qr_test' : 'buyer_qr';
-let _qrUnsub = null, _qrToken = null, _qrBusy = false, _qrResumed = false, _qrTick = null;
-const _round2 = n => Math.round(n * 100) / 100;
-
-// Apelyido lang ang nakikita ng buyer (ang unang pangalan ay naka-mask). Para lang sa Consignment Store Partner.
-function maskedBuyerName(store) {
-  const words = String(store.ownerName || store.storeName || '').trim().split(/\s+/).filter(Boolean);
-  if (!words.length) return 'Distributor';
-  if (words.length === 1) return words[0].toUpperCase();
-  const surname = words[words.length - 1].toUpperCase();
-  return words.slice(0, -1).map(w => '●'.repeat(Math.min(Math.max(w.length, 3), 6))).join(' ') + ' ' + surname;
-}
-function newQrToken() {
-  const a = new Uint8Array(16); crypto.getRandomValues(a);
-  return Array.from(a, b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
-}
-function setQrStatus(msg, color) {
-  const el = $('buyerQrStatus'); if (el) { el.textContent = msg; el.style.color = color || '#444'; }
-  const f = $('buyerQrFullStatus'); if (f) f.textContent = msg;
-}
-// ----- Full screen na QR (para madaling i-scan ng buyer) -----
-let _qrUrl = '', _qrExpires = 0, _qrFullTimer = null, _wake = null;
-window.openBuyerQrFull = function() {
-  const ov = $('buyerQrFull');
-  if (!ov || !_qrUrl || !_qrToken) return;
-  $('buyerQrFullMain').style.display = 'flex';
-  $('buyerQrFullDone').style.display = 'none';
-  const size = Math.floor(Math.min(window.innerWidth * 0.78, window.innerHeight * 0.46, 460));
-  const cv = $('buyerQrFullCanvas'); cv.innerHTML = '';
-  try { new QRCode(cv, { text: _qrUrl, width: size, height: size, correctLevel: QRCode.CorrectLevel.M }); } catch (e) { console.error(e); }
-  $('buyerQrFullCode').textContent = 'CODE: ' + _qrToken.slice(-4).toUpperCase();
-  const cur = $('buyerQrStatus'); if (cur) $('buyerQrFullStatus').textContent = cur.textContent;
-  ov.classList.add('open');
-  document.body.classList.add('qr-full-open');
-  const tick = () => {
-    const left = _qrExpires - Date.now(), t = $('buyerQrFullTimer');
-    if (!t) return;
-    if (left <= 0) t.textContent = '⌛ Expired na ang QR. Pindutin ang "Bagong QR".';
-    else t.textContent = 'Mag-eexpire sa ' + Math.floor(left / 60000) + ':' + String(Math.floor(left / 1000) % 60).padStart(2, '0');
-  };
-  if (_qrFullTimer) clearInterval(_qrFullTimer);
-  tick(); _qrFullTimer = setInterval(tick, 1000);
-  // Panatilihing bukas ang screen habang naghihintay ng scan
-  try { if (navigator.wakeLock && !_wake) navigator.wakeLock.request('screen').then(l => { _wake = l; l.addEventListener('release', () => { _wake = null; }); }).catch(() => {}); } catch (e) {}
-};
-window.closeBuyerQrFull = function() {
-  const ov = $('buyerQrFull');
-  if (ov) ov.classList.remove('open');
-  document.body.classList.remove('qr-full-open');
-  if (_qrFullTimer) { clearInterval(_qrFullTimer); _qrFullTimer = null; }
-  try { if (_wake) { _wake.release(); _wake = null; } } catch (e) {}
-};
-function buyerQrFullResult(ok, title, text) {
-  const m = $('buyerQrFullMain'), d = $('buyerQrFullDone');
-  if (!m || !d) return;
-  m.style.display = 'none'; d.style.display = 'flex';
-  $('buyerQrFullIcon').textContent = ok ? '✅' : '⚠️';
-  $('buyerQrFullDoneTitle').textContent = title;
-  $('buyerQrFullDoneText').innerHTML = text;
-  if (_qrFullTimer) { clearInterval(_qrFullTimer); _qrFullTimer = null; }
-}
-function stopBuyerQrListen(clear) {
-  if (_qrUnsub) { _qrUnsub(); _qrUnsub = null; }
-  if (_qrTick) { clearInterval(_qrTick); _qrTick = null; }
-  if (clear) { _qrToken = null; try { localStorage.removeItem('dwbe_buyer_qr'); } catch (e) {} }
-}
-function showBuyerQr(token, expiresAt) {
-  const url = new URL(BUYER_PAGE, location.href);
-  url.search = ''; url.hash = '';
-  url.searchParams.set('q', token);
-  if (TEST_MODE) url.searchParams.set('test', '1');
-  _qrUrl = url.toString(); _qrExpires = expiresAt;
-  const box = $('buyerQrBox'), cv = $('buyerQrCanvas');
-  if (!box || !cv) return;
-  cv.innerHTML = '';
-  try { new QRCode(cv, { text: url.toString(), width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M }); } catch (e) { console.error(e); }
-  $('buyerQrCode').textContent = 'CODE: ' + token.slice(-4).toUpperCase();
-  box.style.display = 'block';
-  const btn = $('buyerQrBtn'); if (btn) btn.textContent = '📲 Gumawa ng Bagong QR';
-  if (_qrTick) clearInterval(_qrTick);
-  _qrTick = setInterval(() => {
-    if (!_qrToken) return;
-    const left = expiresAt - Date.now();
-    if (left <= 0 && $('buyerQrStatus') && /Naghihintay/.test($('buyerQrStatus').textContent)) setQrStatus('⌛ Expired na ang QR. Gumawa ng bago.', '#c62828');
-  }, 5000);
-}
-window.createBuyerQr = async function() {
-  const store = getStore(), user = authData.currentUser;
-  if (!store || !user) return;
-  if (isAgentStore(store)) { alert('Ang Buyer QR ay para lang sa Consignment Store Partner.'); return; }
-  if (isStoreLocked(store)) { alert('Naka-lock ang iyong account.'); return; }
-  const styles = (store.storeItems || []).filter(s => (s.currentStock || 0) > 0).map(s => ({ styleType: s.styleType, stock: s.currentStock }));
-  if (!styles.length) { alert('Wala kang natitirang stock na maibebenta.'); return; }
-  stopBuyerQrListen(true);
-  const token = newQrToken(), nowMs = Date.now();
-  const data = {
-    ownerUid: user.uid, storeKey: String(store.email || '').toLowerCase(),
-    maskedName: maskedBuyerName(store), styles,
-    discountPerPc: BUYER_QR_DISCOUNT, maxQty: Math.min(10, Math.max.apply(null, styles.map(s => s.stock))),
-    status: 'open', createdAt: nowMs, expiresAt: nowMs + BUYER_QR_TTL_MS
-  };
-  try { await setDoc(doc(db, QR_COLL, token), data); }
-  catch (e) { console.error(e); alert('Hindi nagawa ang QR: ' + (e.code || e.message) + '. Pakisuri ang Firestore Rules ng "' + QR_COLL + '".'); return; }
-  _qrToken = token;
-  try { localStorage.setItem('dwbe_buyer_qr', JSON.stringify({ token, expiresAt: data.expiresAt, email: data.storeKey })); } catch (e) {}
-  showBuyerQr(token, data.expiresAt);
-  setQrStatus('⏳ Naghihintay ng scan ng buyer...', '#7b1fa2');
-  listenBuyerQr(token);
-  window.openBuyerQrFull();   // mag-full screen agad ang QR
-};
-function listenBuyerQr(token) {
-  if (_qrUnsub) { _qrUnsub(); _qrUnsub = null; }
-  _qrUnsub = onSnapshot(doc(db, QR_COLL, token), (snap) => {
-    if (!snap.exists() || token !== _qrToken) return;
-    const d = snap.data() || {};
-    if (d.status === 'open') setQrStatus(Date.now() > d.expiresAt ? '⌛ Expired na ang QR. Gumawa ng bago.' : '⏳ Naghihintay ng scan ng buyer...', '#7b1fa2');
-    else if (d.status === 'scanned') { setQrStatus('📲 Na-scan! Itinatala ang benta...', '#e65100'); recordQrSale(token, d); }
-    else if (d.status === 'recorded') {
-      setQrStatus(`✅ Naitala na: ${d.style} × ${d.qty} pcs (−₱${d.discount || 0} diskwento)`, '#2e7d32');
-      buyerQrFullResult(true, 'Naitala na ang benta!', `${esc(d.style)} × ${esc(d.qty)} pcs<br>Diskwento ng buyer: ₱${esc(d.discount || 0)}<br>CODE: ${esc(token.slice(-4).toUpperCase())}`);
-      stopBuyerQrListen(true);
-    }
-    else if (d.status === 'rejected') {
-      setQrStatus('⚠️ Hindi naitala: ' + (d.reason || ''), '#c62828');
-      buyerQrFullResult(false, 'Hindi naitala', esc(d.reason || ''));
-      stopBuyerQrListen(true);
-    }
-  }, (err) => { console.error(err); setQrStatus('⚠️ Hindi mabasa ang QR sa Cloud (' + (err.code || '') + ').', '#c62828'); });
-}
-// Ito ang awtomatikong "MAY BUMILI" na may ₱5 bawas bawat piraso
-async function recordQrSale(token, d) {
-  if (_qrBusy) return;
-  _qrBusy = true;
-  const ref = doc(db, QR_COLL, token);
-  try {
-    const store = getStore();
-    const sub = store && (store.storeItems || []).find(i => i.styleType === d.style);
-    const qty = parseInt(d.qty);
-    let reason = '';
-    if (!store || isStoreLocked(store)) reason = 'Naka-lock ang account ng distributor.';
-    else if (isAgentStore(store)) reason = 'Hindi available ang Buyer QR sa account na ito.';
-    else if (!sub) reason = 'Walang ganitong uri ng walis.';
-    else if (!(qty > 0) || qty > (sub.currentStock || 0)) reason = `Kulang ang stock (${sub ? sub.currentStock : 0} pcs na lang).`;
-    if (reason) { await setDoc(ref, { status: 'rejected', reason, processedAt: Date.now() }, { merge: true }); return; }
-
-    const eff = priceWithDiscount(store, sub);
-    const qrOff = Math.min(BUYER_QR_DISCOUNT, eff.price);
-    const unit = _round2(eff.price - qrOff);
-    const total = _round2(qty * unit);
-    const code = token.slice(-4).toUpperCase();
-    const prevSold = Number(sub.soldValue) || 0, prevQty = Number(sub.soldValueQty) || 0;
-
-    sub.currentStock -= qty;
-    sub.soldValue = _round2(prevSold + qty * unit);
-    sub.soldValueQty = prevQty + qty;
-    if (!store.pendingSales) store.pendingSales = [];
-    const sale = Object.assign({
-      styleType: d.style, qty, price: unit, listPrice: eff.base, discountOff: _round2(eff.off + qrOff),
-      qrOff, qrCode: code, source: 'Buyer QR', totalAmount: total, status: 'Pending'
-    }, stamp());
-    store.pendingSales.unshift(sale);
-    addTx(store, 'Benta', `Buyer QR ${code}: ${qty} pcs (${d.style}) = ₱${total} (−₱${_round2(qrOff * qty)} diskwento)`);
-    const txRef = store.transactionHistory[0];
-
-    const ok = await saveData();
-    if (!ok) {   // ibalik kung hindi na-save
-      sub.currentStock += qty; sub.soldValue = prevSold; sub.soldValueQty = prevQty;
-      store.pendingSales = store.pendingSales.filter(x => x !== sale);
-      store.transactionHistory = store.transactionHistory.filter(x => x !== txRef);
-      setQrStatus('⚠️ Hindi na-save ang benta. Subukan ulit.', '#c62828');
-      return;
-    }
-    await setDoc(ref, { status: 'recorded', recordedAt: Date.now(), discount: _round2(qrOff * qty), total }, { merge: true });
-    try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
-    renderClientDashboard(store);
-  } catch (e) {
-    console.error(e);
-    setQrStatus('⚠️ May error sa pagtatala: ' + (e.code || e.message), '#c62828');
-  } finally { _qrBusy = false; }
-}
-// Ituloy ang pakikinig kung may nakabinbing QR (hal. na-refresh ang page)
-async function resumeBuyerQr() {
-  try {
-    const raw = localStorage.getItem('dwbe_buyer_qr'); if (!raw) return;
-    const o = JSON.parse(raw), store = getStore();
-    if (!store || isAgentStore(store) || String(store.email || '').toLowerCase() !== o.email || Date.now() > o.expiresAt + 3600000) { localStorage.removeItem('dwbe_buyer_qr'); return; }
-    const snap = await getDoc(doc(db, QR_COLL, o.token));
-    if (!snap.exists()) { localStorage.removeItem('dwbe_buyer_qr'); return; }
-    const st = (snap.data() || {}).status;
-    if (st === 'recorded' || st === 'rejected') { localStorage.removeItem('dwbe_buyer_qr'); return; }
-    _qrToken = o.token; showBuyerQr(o.token, o.expiresAt); listenBuyerQr(o.token);
-  } catch (e) { console.error(e); }
 }
 
 function _renderClientDashboardInner(store) {
@@ -2798,15 +2622,19 @@ function _renderClientDashboardInner(store) {
 }
 
 // Submit Restock Request
+const RESTOCK_MONTHLY_LIMIT = 3;   // hanggang 3 restock request bawat buwan (5 pcs bawat isa)
 const monthKey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
 
 // Isang request lang bawat buwan (ang Tinanggihan ay hindi binibilang). Bawal din kung may nakabinbin pa.
+// Bilang ng restock request ngayong buwan (ang Tinanggihan ay hindi binibilang)
+function restockUsed(store) {
+  return (store.restockLog || []).filter(r => r.monthKey === monthKey() && r.status !== 'Rejected').length;
+}
+// Bawal kung may nakabinbin pa para sa parehong uri, o kung naabot na ang 3 request ngayong buwan
 function restockBlocked(store, style) {
-  // May nakabinbin pa para sa parehong uri
   if ((store.activeRequests || []).some(r => r.styleType === style)) return true;
   if ((store.approvedRestocks || []).some(r => r.styleType === style)) return true;
-  // O nakapag-request na ng parehong uri ngayong buwan (ang Tinanggihan ay hindi binibilang)
-  return (store.restockLog || []).some(r => r.styleType === style && r.monthKey === monthKey() && r.status !== 'Rejected');
+  return restockUsed(store) >= RESTOCK_MONTHLY_LIMIT;
 }
 
 window.submitRestockRequest = async function() {
@@ -2821,20 +2649,25 @@ window.submitRestockRequest = async function() {
 
   const styleType = $('restockStyleType').value;
   if (restockBlocked(store, styleType)) {
-    alert("Nakapag-request ka na ng uring ito ngayong buwan. Maaari kang mag-request muli sa susunod na buwan, o pumili ng ibang uri.");
+    alert("Hindi ka makakapag-request ngayon: may nakabinbin pang request para sa uring ito, o naabot mo na ang 3 restock request ngayong buwan.");
     return;
   }
-  if (!(await confirm("Mag-request ng restock na eksaktong 5 piraso?"))) return;
+  const qty = parseInt($('restockQtyInput').value, 10);
+  if (isNaN(qty) || qty < 1 || qty > 5) {
+    alert("Ang dami ng restock ay dapat 1 hanggang 5 piraso lamang.");
+    return;
+  }
+  if (!(await confirm(`Mag-request ng restock na ${qty} piraso?`))) return;
   const reqId = Date.now();
 
   if (!store.activeRequests) store.activeRequests = [];
-  store.activeRequests.push(Object.assign({ id: reqId, styleType: styleType, qty: 5 }, stamp()));
+  store.activeRequests.push(Object.assign({ id: reqId, styleType: styleType, qty: qty }, stamp()));
 
   if (!store.restockLog) store.restockLog = [];
-  store.restockLog.unshift(Object.assign({ id: reqId, styleType: styleType, qty: 5, monthKey: monthKey(), status: 'Pending', reason: '', updatedAt: now() }, stamp()));
+  store.restockLog.unshift(Object.assign({ id: reqId, styleType: styleType, qty: qty, monthKey: monthKey(), status: 'Pending', reason: '', updatedAt: now() }, stamp()));
 
   // Kasaysayan ng Transaksyon lang; hindi na napupunta sa Support chat
-  addTx(store, 'Request', `Humiling ng restock: 5 pcs (${styleType})`);
+  addTx(store, 'Request', `Humiling ng restock: ${qty} pcs (${styleType})`);
 
   await saveData();
   alert('Matagumpay na naipadala ang iyong kahilingan sa Admin!');
@@ -2859,6 +2692,10 @@ window.sendClientMessage = async function() {
 };
 
 // Palitan ang abiso kapag ibang uri ang pinili sa restock
+$('restockQtyInput').addEventListener('input', e => {
+  const v = parseInt(e.target.value, 10);
+  if (!isNaN(v)) e.target.value = Math.min(5, Math.max(1, v));
+});
 $('restockStyleType').addEventListener('change', () => { const st = getStore(); if (st) renderRestockStatus(st); });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && authData.currentUser) markClientPresence(false);
@@ -2877,5 +2714,134 @@ onAuthStateChanged(authData, (user) => {
 
 </script>
 
+
+<!-- Interactive Tutorial (guided tour) -->
+<script>
+(function(){
+var DR='applicationDrawer';
+function drawerOpen(){var d=document.getElementById(DR);return d&&d.classList.contains('open')}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+async function needDrawer(type){
+  if(!drawerOpen()){
+    if(window.openApplication)window.openApplication(type);
+    for(var i=0;i<25&&!drawerOpen();i++)await wait(100);
+    await wait(350);
+  }
+  if(window.selectApplicantType){window.selectApplicantType(type);await wait(200)}
+}
+async function noDrawer(){
+  if(drawerOpen()&&window.closeApplicationDrawer){window.closeApplicationDrawer();await wait(450)}
+}
+function S(sel,t,d,o){o=o||{};o.sel=sel;o.t=t;o.d=d;return o}
+var ST='Store Partner',AG='Sales Partner Agent';
+var T={
+login:[
+ S('#langCard',['Hakbang 1 · Piliin ang Wika','Step 1 · Choose Language'],['Simulan sa pagpili ng wika. Pwedeng Tagalog o English ang buong app.','Start by choosing your language. The whole app can be Tagalog or English.'],{pre:noDrawer}),
+ S('#storeSearchInput',['Hakbang 2 · Hanapin ang Tindahan','Step 2 · Find Your Store'],['Para sa mga aprubadong kliyente: i-type ang unang titik ng pangalan ng tindahan. May lalabas na listahan, i-tap ang tindahan mo. Naka-mask ang mga pangalan para sa privacy.','For approved clients: type the first letters of your store name. A list appears; tap your store. Names are masked for privacy.']),
+ S('#unifiedPasswordInput',['Hakbang 3 · Password','Step 3 · Password'],['Ilagay ang password na ginawa mo noong nag-apply. I-tap ang 👁️ para makita ang tina-type mo.','Enter the password you created when you applied. Tap 👁️ to see what you are typing.']),
+ S('#unifiedLoginBtn',['Hakbang 4 · Buksan ang Portal','Step 4 · Open the Portal'],['I-tap ito para pumasok. Hindi ka pa aprubado? Pwedeng mag-apply, ituturo ko iyon sa susunod na mga hakbang.','Tap this to log in. Not approved yet? You can apply; the next steps show how.']),
+ S('#applicationDrawerToggle',['Bagong Kliyente? Mag-apply','New Client? Apply'],['Para sa may tindahan: i-tap ito para buksan ang application form bilang Consignment Store Partner.','For store owners: tap this to open the application form as a Consignment Store Partner.']),
+ S('#agentApplyBtn',['Walang Tindahan?','No Store?'],['Pwede ka pa ring magbenta bilang Sales Agent Partner. Subukan natin ang Store Partner form muna.','You can still sell as a Sales Agent Partner. We will go through the Store Partner form first.']),
+ S('.drawer-tabs',['Dalawang Uri ng Aplikasyon','Two Application Types'],['Narito ang form. Sa itaas, pumili sa pagitan ng 🏪 Store Partner at 🤝 Sales Agent. Nagbabago ang form ayon sa pinili.','Here is the form. At the top, switch between 🏪 Store Partner and 🤝 Sales Agent. The form changes to match.'],{pre:function(){return needDrawer(ST)}}),
+ S('#eligibilityCard',['Basahin ang Eligibility','Read the Eligibility'],['Nakalista rito kung para kanino ang programa, ang mga requirements (Valid ID, litrato ng tindahan), at ang presyo. Basahin muna bago mag-fill out.','This shows who the program is for, the requirements (Valid ID, store photo) and pricing. Read it before filling out the form.']),
+ S('#applyInfoBox',['Mahalagang Paalala','Important Note'],['Ikaw ang magtatakda ng sarili mong password. I-memorize ito dahil ito ang gagamitin mo sa pag-login pagka-apruba.','You set your own password. Memorize it; you will use it to log in once approved.']),
+ S('#applicantModeBanner',['Uri ng Aplikasyon','Application Type'],['Ipinapakita nito kung Store Partner o Sales Agent ang kasalukuyang form.','This shows whether the current form is for a Store Partner or Sales Agent.']),
+ S('#inqStoreName',['Pangalan ng Tindahan','Store Name'],['Isulat ang tunay na pangalan ng tindahan mo, hal. "Aling Nena Store".','Enter your real store name, e.g. "Aling Nena Store".'],{g:1}),
+ S('#inqOwnerName',['Pangalan ng May-ari','Owner Name'],['Ilagay ang buong pangalan ng may-ari. Dapat tugma sa Valid ID.','Enter the owner\'s full name. It must match the Valid ID.'],{g:1}),
+ S('#inqPassword',['Sariling Password','Your Own Password'],['Gumawa ng password na hindi bababa sa 6 na karakter. Ito ang gagamitin mo sa Login.','Create a password of at least 6 characters. You will use it to log in.'],{g:1}),
+ S('#inqContact',['Telepono / GCash','Phone / GCash'],['Ilagay ang numero mo, hal. 09123456789. Ito rin ang gagamitin para sa GCash.','Enter your number, e.g. 09123456789. It is also used for GCash.'],{g:1}),
+ S('#inqEmail',['Email Address','Email Address'],['Gumamit ng sarili mong aktibong email. Dito ipapadala ang mga mahahalagang update.','Use your own active email. Important updates are sent here.'],{g:1}),
+ S('#inqAddress',['Lokasyon / Address','Location / Address'],['Isulat ang kumpletong address ng tindahan mo, hal. Brgy. Osiao, Sorsogon.','Write your store\'s complete address, e.g. Brgy. Osiao, Sorsogon.'],{g:1}),
+ S('#areaGroup',['Piliin ang Area','Choose Your Area'],['I-tap ang area kung saan ka nakatira. Magbabago ang Supplier Price na nakikita sa mga larawan ng walis ayon sa area.','Tap the area where you live. The Supplier Price shown on the broom photos changes based on your area.'],{}),
+ S('#inqIdFile',['Upload ng Valid ID','Upload a Valid ID'],['I-tap at pumili ng malinaw na litrato ng harap ng Valid ID. Lalabas ang preview. Admin lang ang makakakita nito.','Tap and choose a clear photo of the front of your Valid ID. A preview appears. Only the Admin can see it.'],{g:1}),
+ S('#inqStoreFile',['Litrato ng Store Front','Store Front Photo'],['Mag-upload ng litrato ng harap ng tindahan mo. Para lang ito sa beripikasyon ng Admin.','Upload a photo of your storefront. It is used only for Admin verification.'],{g:1}),
+ S('#broomStyleToggle',['Piliin ang Uri ng Walis','Choose Broom Style'],['I-tap ang 🧹 Ordinary (standard) o ⭐ Premium (makapal at matibay). Pwede ring i-tap ang card sa ilalim.','Tap 🧹 Ordinary (standard) or ⭐ Premium (thick and durable). You can also tap the cards below.']),
+ S('#applicationDrawerBody .style-grid',['Tingnan ang mga Larawan','View the Photos'],['I-tap ang "🔍 View Images" sa card para makita ang mas maraming larawan ng walis bago pumili.','Tap "🔍 View Images" on a card to see more photos of the broom before choosing.']),
+ S('#inqInitialQty',['Dami ng Order','Order Quantity'],['Fixed sa 5 pcs ang unang order at hindi ito mababago.','The first order is fixed at 5 pcs and cannot be changed.'],{g:1}),
+ S('#inqMessage',['Mensahe (Optional)','Message (Optional)'],['May tanong o paalala sa Admin? Isulat dito. Pwedeng iwanang blangko.','Have a question or note for the Admin? Write it here. You may leave it blank.'],{g:1}),
+ S('#inqSubmitBtn',['Isumite ang Aplikasyon','Submit the Application'],['Kapag kumpleto na, i-tap ito. Hintayin ang pag-apruba ng Admin. Pagka-apruba, mag-login gamit ang pangalan ng tindahan at ang password na ginawa mo.','When complete, tap this. Wait for Admin approval. Once approved, log in with your store name and the password you created.']),
+ S('#tabAgent',['Para sa Sales Agent','For Sales Agents'],['Ngayon, tingnan natin ang 🤝 Sales Agent. Ito ang tab para sa walang tindahan.','Now let\'s look at 🤝 Sales Agent. This tab is for people without a store.'],{pre:function(){return needDrawer(AG)}}),
+ S('#eligAgent',['Eligibility ng Sales Agent','Sales Agent Eligibility'],['1 Valid ID lang ang kailangan. Alyas ang makikita sa app. May ₱10 kang kita sa bawat walis na maibenta, at daily ang cut-off.','Only 1 Valid ID is needed. Your alias is what shows in the app. You earn ₱10 per broom sold, and cut-off is daily.']),
+ S('#inqStoreName',['Alyas (Sales Agent)','Alias (Sales Agent)'],['Dito, Alyas ang isusulat mo at ito ang makikita ng iba sa app.','Here you enter an Alias, which other people will see in the app.'],{g:1}),
+ S('#agentNameHint',['Alyas vs. Real Name','Alias vs. Real Name'],['Ang Real Name ay para lang sa Admin at dapat tugma sa Valid ID. Hindi ito makikita ng iba.','Your Real Name is for the Admin only and must match the Valid ID. Others cannot see it.']),
+ S('#inqIdFile',['Valid ID Lang','Valid ID Only'],['Walang Store Front photo ang Sales Agent. Valid ID lang ang ia-upload. Ang natitirang fields ay kapareho ng Store Partner.','Sales Agents do not need a Store Front photo; upload only a Valid ID. The remaining fields are the same as for Store Partners.'],{g:1}),
+ S('#unifiedLoginBtn',['Pag-login Pagka-apruba','Logging In After Approval'],['Tapos na ang application tour. Pagka-apruba, hanapin ang tindahan mo, ilagay ang password at i-tap ito. Pagkatapos ng login, i-tap ulit ang 📖 para sa tutorial sa loob ng portal.','The application tour is done. After approval, find your store, enter your password and tap this. After logging in, tap 📖 again for the in-portal tutorial.'],{pre:noDrawer})
+],
+portal:[
+ S('#displayStoreName',['Ang Iyong Portal','Your Portal'],['Dito makikita ang pangalan at status ng iyong consignment.','Your store name and consignment status appear here.']),
+ S('#toggleQrBtn',['QR Code','QR Code'],['I-tap para ipakita ang QR mo. I-scan ito para mabilis na makapag-login.','Tap to show your QR. Scan it for quick login.']),
+ S('#notifCard',['Mga Abiso','Notifications'],['Dito dumarating ang updates mula sa Admin: approval, delivery, at iba pa. Pwede mong "Itago" o "Clear All".','Updates from the Admin arrive here: approvals, deliveries and more. You can hide or clear them.']),
+ S('#toggleChatBtn',['Support Chat','Support Chat'],['I-tap ang "Buksan" para makipag-usap nang personal sa Admin.','Tap "Open" to chat privately with the Admin.']),
+ S('#clientItemsContainer',['Aktibong Stock','Active Stock'],['Ito ang listahan ng walis na hawak mo. Dito mo rin itatala ang mga naibenta.','This lists the brooms you currently hold. Record your sales here.']),
+ S('#toggleRestockBtn',['Restock','Restock'],['Kapag paubos na ang stock, mag-request dito ng dagdag. Kailangan munang may email ang tindahan.','When stock runs low, request more here. Your store needs an email first.']),
+ S('#toggleTransactionBtn',['Kasaysayan','History'],['Tingnan ang lahat ng nakaraang transaksyon mo.','Review all your past transactions.']),
+ S('#toggleAgreementBtn',['Kasunduan','Agreement'],['Basahin ang opisyal na Consignment Agreement dito.','Read the official Consignment Agreement here.']),
+ S('#togglePasswordBtn',['Palitan ang Password','Change Password'],['Para sa seguridad, pwede mong palitan ang password anumang oras.','For security, you can change your password anytime.']),
+ S('button[onclick="requestLogout()"]',['Mag-logout','Log Out'],['Huwag kalimutang mag-logout kapag shared ang phone. Tapos na ang tutorial!','Remember to log out on shared phones. Tutorial complete!'])
+]};
+var L=function(){return (localStorage.getItem('dwbe_lang')||'tl')==='en'?1:0};
+var UI={next:['Susunod ❯','Next ❯'],back:['❮ Balik','❮ Back'],done:['✔ Tapos','✔ Done'],skip:['Laktawan','Skip'],fab:['📖 Tutorial','📖 Tutorial']};
+var u=function(k){return UI[k][L()]};
+var steps=[],n=0,spot,sheet,block,run=false,busy=false;
+function vis(el){return el&&el.getClientRects().length>0}
+function inPortal(){var p=document.getElementById('portalContent');return p&&p.style.display!=='none'&&vis(p)}
+function target(st){var el=document.querySelector(st.sel);if(el&&st.g)el=el.closest('.form-group')||el;return el}
+function place(){
+  if(!run)return;var el=target(steps[n]);if(!vis(el))return;
+  var r=el.getBoundingClientRect(),pad=5;
+  spot.style.top=(r.top-pad)+'px';spot.style.left=(r.left-pad)+'px';
+  spot.style.width=(r.width+pad*2)+'px';spot.style.height=(r.height+pad*2)+'px';
+}
+function follow(){var t0=Date.now();(function loop(){place();if(run&&Date.now()-t0<1000)requestAnimationFrame(loop)})()}
+function bring(el){
+  var sc=el.closest('.drawer-body'),r=el.getBoundingClientRect();
+  var want=sc?sc.getBoundingClientRect().top+10:70,delta=r.top-want;
+  if(sc)sc.scrollBy({top:delta,behavior:'smooth'});else window.scrollBy({top:delta,behavior:'smooth'});
+}
+async function go(i,dir){
+  if(busy)return;busy=true;
+  try{
+    while(i>=0&&i<steps.length){
+      var st=steps[i];
+      if(st.pre){try{await st.pre()}catch(e){}}
+      var el=target(st);
+      if(vis(el)){n=i;paint(el);return}
+      i+=dir;
+    }
+    if(i>=steps.length)end();
+  }finally{busy=false}
+}
+function paint(el){
+  var st=steps[n],pct=Math.round((n+1)/steps.length*100);
+  sheet.innerHTML='<div class="tcnt"><span>'+(n+1)+' / '+steps.length+'</span></div><div class="tbar"><b style="width:'+pct+'%"></b></div><h3>'+st.t[L()]+'</h3><p>'+st.d[L()]+'</p><div class="tbtns"><button type="button" class="tskip" id="tourSkip">'+u('skip')+'</button>'+(n?'<button type="button" class="tback" id="tourBack">'+u('back')+'</button>':'')+'<button type="button" id="tourNext">'+(n===steps.length-1?u('done'):u('next'))+'</button></div>';
+  document.getElementById('tourSkip').onclick=end;
+  var b=document.getElementById('tourBack');if(b)b.onclick=function(){go(n-1,-1)};
+  document.getElementById('tourNext').onclick=function(){if(n>=steps.length-1)end();else go(n+1,1)};
+  bring(el);follow();
+}
+function start(){
+  if(run)return;
+  steps=inPortal()?T.portal:T.login;
+  run=true;n=0;document.body.classList.add('touring');
+  block=document.createElement('div');block.id='tourBlock';block.setAttribute('data-no-i18n','');
+  spot=document.createElement('div');spot.id='tourSpot';spot.setAttribute('data-no-i18n','');
+  sheet=document.createElement('div');sheet.id='tourSheet';sheet.setAttribute('data-no-i18n','');
+  document.body.appendChild(block);document.body.appendChild(spot);document.body.appendChild(sheet);
+  go(0,1);
+}
+async function end(){
+  run=false;document.body.classList.remove('touring');
+  [block,spot,sheet].forEach(function(e){if(e&&e.parentNode)e.parentNode.removeChild(e)});
+  try{localStorage.setItem('dwbe_tour_seen','1')}catch(e){}
+  await noDrawer();window.scrollTo({top:0,behavior:'smooth'});
+}
+document.addEventListener('scroll',function(){if(run)requestAnimationFrame(place)},true);
+window.addEventListener('resize',function(){if(run)place()});
+document.addEventListener('keydown',function(e){if(!run)return;if(e.key==='Escape')end();if(e.key==='ArrowRight'){var x=document.getElementById('tourNext');if(x)x.click()}if(e.key==='ArrowLeft'){var b=document.getElementById('tourBack');if(b)b.click()}});
+var fab=document.createElement('button');fab.type='button';fab.id='tourFab';fab.setAttribute('data-no-i18n','');fab.className='no-print';
+fab.textContent=u('fab');fab.onclick=start;document.body.appendChild(fab);
+window.startDwbeTour=start;
+})();
+</script>
 </body>
 </html>
