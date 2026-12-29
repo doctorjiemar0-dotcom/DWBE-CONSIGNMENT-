@@ -630,14 +630,38 @@ window.toggleStoreSection = function(listId, btn) {
 const AGENT_PRICE_ADD = 10;
 const AGENT_BONUS_PER_PC = 10;
 const isAgentRec = (r) => !!r && r.applicantType === 'Sales Partner Agent';
-// Mga area at Supplier Price (dapat pareho sa index.html)
-const AREAS = [
-  { key: 'Sorsogon City',          prices: { Ordinary: 150, Premium: 160 } },
-  { key: 'Ibang Bayan sa Sorsogon', prices: { Ordinary: 155, Premium: 165 } },
-  { key: 'Labas ng Sorsogon',      prices: { Ordinary: 160, Premium: 170 } }
+// Presyo ayon sa lugar (dapat pareho sa index.html). Itinatype ng applicant ang area niya; Sorsogon = 'sorsogon', iba = 'labas'.
+const ZONE_PRICES = {
+  sorsogon: { Ordinary: 150, Premium: 160 },
+  labas:    { Ordinary: 230, Premium: 260 }
+};
+// ╔══════════════════════════════════════════════════════════════╗
+// ║ LISTAHAN NG MGA LUGAR NA SORSOGON PRICING (₱150 / ₱160)      ║
+// ║ Dito ka MANUAL maglalagay. Hindi ito nakikita ng mga client. ║
+// ║ Isang lugar bawat linya, nasa loob ng ' ' at may kuwit (,).  ║
+// ║ Hindi kailangan ang malaking letra. Kapag ang tinype na area ║
+// ║ ay may kahit isa sa mga salitang ito = Sorsogon pricing.     ║
+// ║ Kapag WALA sa listahan = ₱230 / ₱260 awtomatiko.             ║
+// ║ DAPAT PAREHO ANG LISTAHAN SA index.html AT admin.html.       ║
+// ╚══════════════════════════════════════════════════════════════╝
+const SORSOGON_PRICE_PLACES = [
+  'sorsogon',
+  'irosin',
+  'matnog',
+  'donsol',
+  'juban',
+  'bulusan',
+  'prieto diaz',
+  'osiao',
+  'gubat',
+  'bulan',
+  'castilla',
+  // ---- MAGDAGDAG DITO (isa-isang linya) ----
+  // 'pangalan ng lugar',
 ];
-const areaOf = key => AREAS.find(a => a.key === key) || AREAS[0];
-const stdPriceFor = (style, rec) => ((rec && rec.area ? (areaOf(rec.area).prices[style] || STANDARD_PRICES[style]) : STANDARD_PRICES[style]) || 150) + (isAgentRec(rec) ? AGENT_PRICE_ADD : 0);
+const zoneOfArea = a => { const t = String(a || '').toLowerCase(); return SORSOGON_PRICE_PLACES.some(w => { w = String(w).trim().toLowerCase(); return w && t.includes(w); }) ? 'sorsogon' : 'labas'; };
+const zoneOfRec = r => (r && (r.priceZone || (r.area ? zoneOfArea(r.area) : ''))) || 'sorsogon';
+const stdPriceFor = (style, rec) => ((ZONE_PRICES[zoneOfRec(rec)] || ZONE_PRICES.sorsogon)[style] || STANDARD_PRICES[style] || 150) + (isAgentRec(rec) ? AGENT_PRICE_ADD : 0);
 // Halaga ng benta ng isang uri: ang mga naitalang benta ay nasa presyong may discount noong benta; ang luma ay sa kasalukuyang presyo
 function subSalesValue(sub, sold) {
   const lq = Number(sub.soldValueQty) || 0;
@@ -1691,7 +1715,7 @@ function renderApp() {
                     ? `<strong>🤝 Alyas: ${inq.alias || inq.storeName}</strong> | 👤 Tunay na pangalan (pribado): <strong>${inq.ownerName}</strong><br>`
                     : `<strong>🏪 ${inq.storeName}</strong> (May-ari: ${inq.ownerName})<br>`}
                 📞 Contact: ${inq.contact} | 📧 Email: <strong style="color:#2e7d32;">${inq.email || 'Wala'}</strong><br>
-                📍 Address: <strong>${inq.address || 'Walang ibinigay na address'}</strong> | 🗺️ Area: <strong>${inq.area || 'Walang area'}</strong> | 🎁 Istilo: ${inq.styleType}<br>
+                📍 Address: <strong>${inq.address || 'Walang ibinigay na address'}</strong> | 🗺️ Area: <strong>${inq.area || 'Walang area'}</strong> (${zoneOfRec(inq) === 'labas' ? 'Labas ng Sorsogon' : 'Sorsogon'}) | 🎁 Istilo: ${inq.styleType}<br>
                 📦 Hiniling na Qty: <strong>${inq.initialQty || inq.qty || 5} pcs</strong><br>
                 💬 <strong>Mensahe/Inquiry:</strong> <span style="color:#333; font-style:italic;">"${inq.message || inq.notes || 'Walang mensahe'}"</span><br>
                 ${appPhotosHtml(inq.idPath, inq.storePath, inq.applicantType === 'Sales Partner Agent')}
@@ -2279,6 +2303,7 @@ window.approveInquiryWithPassword = async function(inqIdx) {
             storePath: inq.storePath || '',
             applicantType: inq.applicantType || 'Store Partner',
             area: inq.area || '',
+            priceZone: inq.priceZone || (inq.area ? zoneOfArea(inq.area) : ''),
             alias: inq.alias || '',
             agentBonusPerPc: isAgentRec(inq) ? AGENT_BONUS_PER_PC : 0,
             styleType: style,
