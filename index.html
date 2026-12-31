@@ -15,6 +15,8 @@
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect fill='%232e7d32' width='180' height='180' rx='40'/><text x='50%' y='50%' font-size='100' font-weight='bold' text-anchor='middle' dominant-baseline='central' fill='white'>🧹</text></svg>">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect fill='%232e7d32' width='32' height='32'/><text x='50%' y='50%' font-size='24' text-anchor='middle' dominant-baseline='central' fill='white'>🧹</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <style>
 :root{--primary-color:#2e7d32;--secondary-color:#4caf50;--background-color:#f4f6f8;--text-color:#333}
 *{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",Tahoma,Geneva,Verdana,sans-serif}
@@ -219,6 +221,11 @@ label{font-size:.82rem;color:#31473a;margin-bottom:6px}
 #tourSheet .tbar{height:4px;background:#e0e0e0;border-radius:99px;overflow:hidden;margin-bottom:8px}#tourSheet .tbar b{display:block;height:100%;background:#2e7d32;transition:width .25s}
 body.touring{padding-bottom:300px}body.touring .drawer-body{padding-bottom:320px}
 @media print{#tourFab{display:none}}
+
+/* ===== Mapa ===== */
+.map-box{height:230px;border-radius:12px;border:1px solid #bccdc2;margin-top:8px;z-index:1;position:relative}
+.map-row{display:flex;gap:6px;align-items:center}.map-row input{margin:0}.map-row button{flex:none;width:auto;margin:0;padding:0 14px;min-height:43px;background:#185c38}
+.map-locate{background:#1661a8!important;margin-top:8px}
 </style>
 </head>
 <body>
@@ -230,7 +237,8 @@ body.touring{padding-bottom:300px}body.touring .drawer-body{padding-bottom:320px
   <div class="header-title">🧹 Doctor's Whisk Broom - Client Portal</div>
   <button id="headerInstallBtn" class="install-header-btn" style="display:none;">📱 I-Install</button>
 </header>
-
+<!-- VERSION: Ver. Buwan.Araw.Taon.Titik. Palitan ang titik (A, B, C...) sa bawat bagong release sa parehong araw. -->
+<div id="appVersion" data-no-i18n style="text-align:center;font-size:.72rem;color:#64746a;margin:6px 0 0;letter-spacing:.3px;">Ver. 12.31.26.A</div>
 <div class="container">
 
   <div id="syncStatus">Kumokonekta sa Cloud Database...</div>
@@ -360,6 +368,13 @@ body.touring{padding-bottom:300px}body.touring .drawer-body{padding-bottom:320px
           <p class="hint" style="margin:6px 0 0;">💲 Ayon sa area mo ang Supplier Price na makikita sa mga larawan ng walis sa ibaba.</p>
         </div>
 
+        <div class="form-group" id="appMapGroup">
+          <label>🗺️ I-pin ang Eksaktong Lokasyon (para mabilis kang mahanap ng Admin):</label>
+          <div class="map-row"><input type="search" id="appMapSearch" placeholder="🔍 Hanapin ang lugar o landmark" autocomplete="off"><button type="button" id="appMapSearchBtn">Hanapin</button></div>
+          <div id="appMap" class="map-box"></div>
+          <button type="button" id="appMapLocate" class="map-locate">📍 Gamitin ang Aking Location</button>
+          <p class="hint" id="appMapStat" style="margin:8px 0 0;">I-tap ang mapa o i-drag ang pin sa mismong lokasyon ng tindahan/bahay mo.</p>
+        </div>
         <!-- Mga larawang kailangan (1 Valid ID at Store Front) -->
         <div class="form-group">
           <label for="inqIdFile" id="inqIdLabel">📇 1 Valid ID ng May-ari (litrato ng harap):</label>
@@ -704,6 +719,21 @@ body.touring{padding-bottom:300px}body.touring .drawer-body{padding-bottom:320px
     </div>
 
     <!-- ======== 5. ACCOUNT / SEGURIDAD ======== -->
+    <!-- Mapa ng lokasyon ng tindahan -->
+    <div class="card dash-wide" id="locCard" style="border-left:4px solid #1661a8;">
+      <div class="row">
+        <h2 style="margin-bottom:0;">📍 Mapa ng Lokasyon Ko <span id="locBadge" class="pill"></span></h2>
+        <button type="button" id="toggleLocBtn" onclick="toggleLocation()" class="tgl" style="background-color:#1661a8;">Buksan</button>
+      </div>
+      <div id="locWrapper" style="display:none;margin-top:10px;">
+        <p class="hint">I-pin ang eksaktong lokasyon ng tindahan mo para mabilis kang mahanap ng Admin sa pagdadala ng supply at pagkolekta.</p>
+        <div class="map-row"><input type="search" id="locSearch" placeholder="🔍 Hanapin ang lugar o landmark" autocomplete="off"><button type="button" id="locSearchBtn">Hanapin</button></div>
+        <div id="locMap" class="map-box"></div>
+        <button type="button" id="locLocate" class="map-locate">📍 Gamitin ang Aking Location</button>
+        <p class="hint" id="locStat" style="margin:8px 0;">I-tap ang mapa o i-drag ang pin.</p>
+        <button type="button" onclick="saveStoreLocation()" style="background-color:#1661a8;">💾 I-save ang Lokasyon</button>
+      </div>
+    </div>
     <div class="sec-title">Account at Seguridad</div>
     <!-- Password -->
     <div class="card" style="background:#f1f8e9;border-left:4px solid #2e7d32;">
@@ -1417,6 +1447,95 @@ function initGalleries() {
 }
 initGalleries();
 
+// ===== MAPA (Leaflet + OpenStreetMap) =====
+const MAP_CENTER = [12.9742, 124.0056]; // Sorsogon City
+function makePinMap(cfg) {
+  const el = $(cfg.el);
+  if (!el || !window.L) return null;
+  if (el._pinctl) return el._pinctl;
+  let pin = cfg.pin || null;
+  const map = L.map(el).setView(pin ? [pin.lat, pin.lng] : MAP_CENTER, pin ? 16 : 12);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+  const mk = L.marker(pin ? [pin.lat, pin.lng] : MAP_CENTER, { draggable: true }).addTo(map);
+  if (!pin) mk.setOpacity(0);
+  const say = t => { const s = cfg.stat ? $(cfg.stat) : null; if (s) s.textContent = t; };
+  if (pin) say('📍 Na-pin na: ' + pin.lat + ', ' + pin.lng);
+  function set(lat, lng) {
+    pin = { lat: Number(lat.toFixed(6)), lng: Number(lng.toFixed(6)) };
+    mk.setLatLng([pin.lat, pin.lng]).setOpacity(1);
+    say('📍 Na-pin na: ' + pin.lat + ', ' + pin.lng);
+  }
+  map.on('click', e => set(e.latlng.lat, e.latlng.lng));
+  mk.on('dragend', () => { const ll = mk.getLatLng(); set(ll.lat, ll.lng); });
+  async function search() {
+    const inp = $(cfg.search), q = inp ? inp.value.trim() : '';
+    if (!q) return;
+    say('⏳ Hinahanap sa mapa...');
+    try {
+      const res = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=ph&limit=1&q=' + encodeURIComponent(q));
+      const d = await res.json();
+      if (d && d[0]) { const lat = Number(d[0].lat), lng = Number(d[0].lon); map.setView([lat, lng], 16); set(lat, lng); }
+      else say('⚠️ Hindi nahanap. I-tap o i-zoom na lang ang mapa.');
+    } catch (_) { say('⚠️ Error sa paghahanap. I-tap na lang ang mapa.'); }
+  }
+  const sb = $(cfg.searchBtn), si = $(cfg.search), lb = $(cfg.locateBtn);
+  if (sb) sb.onclick = search;
+  if (si) si.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); search(); } };
+  if (lb) lb.onclick = () => {
+    if (!navigator.geolocation) { alert('Hindi suportado ang location sa device na ito.'); return; }
+    say('⏳ Kinukuha ang location mo...');
+    navigator.geolocation.getCurrentPosition(
+      pos => { map.setView([pos.coords.latitude, pos.coords.longitude], 18); set(pos.coords.latitude, pos.coords.longitude); },
+      () => say('⚠️ Hindi makuha ang location. I-allow ang Location permission o i-tap ang mapa.'),
+      { enableHighAccuracy: true, timeout: 15000 });
+  };
+  const ctl = {
+    getPin: () => pin,
+    reset() { pin = null; mk.setOpacity(0); say('I-tap ang mapa o i-drag ang pin sa mismong lokasyon.'); },
+    invalidate() { setTimeout(() => map.invalidateSize(), 120); }
+  };
+  el._pinctl = ctl;
+  return ctl;
+}
+let appMapCtl = null, locCtl = null;
+function ensureAppMap() {
+  if (!appMapCtl) appMapCtl = makePinMap({ el: 'appMap', search: 'appMapSearch', searchBtn: 'appMapSearchBtn', locateBtn: 'appMapLocate', stat: 'appMapStat' });
+  if (appMapCtl) appMapCtl.invalidate();
+  else { const s = $('appMapStat'); if (s) s.textContent = '⚠️ Hindi ma-load ang mapa (walang internet?). Maaari pa ring ituloy ang aplikasyon.'; }
+}
+// Mapa sa dashboard ng client: i-pin/i-update ang lokasyon ng tindahan
+window.toggleLocation = function() {
+  const w = $('locWrapper'), b = $('toggleLocBtn');
+  const open = w.style.display === 'none';
+  w.style.display = open ? 'block' : 'none';
+  b.textContent = open ? 'Itago' : 'Buksan';
+  if (!open) return;
+  const st = getStore();
+  const p = st && typeof st.lat === 'number' && typeof st.lng === 'number' ? { lat: st.lat, lng: st.lng } : null;
+  locCtl = makePinMap({ el: 'locMap', search: 'locSearch', searchBtn: 'locSearchBtn', locateBtn: 'locLocate', stat: 'locStat', pin: p });
+  if (locCtl) locCtl.invalidate();
+  else $('locStat').textContent = '⚠️ Hindi ma-load ang mapa. Suriin ang internet.';
+};
+window.saveStoreLocation = async function() {
+  const store = getStore();
+  if (!store) return;
+  const p = locCtl && locCtl.getPin();
+  if (!p) { alert('I-tap muna ang mapa o i-drag ang pin sa mismong lokasyon ng tindahan mo.'); return; }
+  store.lat = p.lat; store.lng = p.lng;
+  store.mapLink = 'https://www.google.com/maps?q=' + p.lat + ',' + p.lng;
+  store.locationUpdated = now();
+  addTx(store, 'Lokasyon', 'Na-update ang pin ng lokasyon ng tindahan.');
+  await saveData();
+  alert('✅ Na-save ang lokasyon ng tindahan mo. Mas madali ka nang mahahanap ng Admin.');
+  renderClientDashboard(store);
+};
+function renderLocationCard(store) {
+  const b = $('locBadge'); if (!b) return;
+  const ok = typeof store.lat === 'number';
+  b.textContent = ok ? 'Naka-pin' : 'Wala pa';
+  b.className = 'pill ' + (ok ? 'pill-ok' : 'pill-warn');
+}
+
 window.selectInqStyleToggle = function(style) {
   const hidden = $('inqStyleType');
   if (hidden) hidden.value = style;
@@ -1510,6 +1629,7 @@ window.openApplicationDrawer = function(type) {
   drawer.setAttribute('aria-hidden', 'false');
   document.body.classList.add('drawer-open');
   window.selectApplicantType(type);
+  ensureAppMap();
   const body = $('applicationDrawerBody'); if (body) body.scrollTop = 0;
   // Para ang Back button ng phone ay magsara lang ng drawer
   if (!_drawerHistory) { try { history.pushState({ appDrawer: 1 }, ''); _drawerHistory = true; } catch (e) {} }
@@ -2123,6 +2243,8 @@ if (inquiryForm) {
     const isAgent = applicantType === 'Sales Partner Agent';
 
     if (!area) { alert('Ilagay ang area mo (bayan/lungsod at probinsya).'); return; }
+    const pinLoc = appMapCtl ? appMapCtl.getPin() : null;
+    if (window.L && !pinLoc) { alert('I-pin ang lokasyon mo sa mapa para mabilis kang mahanap ng Admin.'); return; }
     if (password.length < 6) { alert('Ang password ay dapat hindi bababa sa 6 na karakter.'); return; }
     if (isAgent && storeName.toLowerCase() === ownerName.toLowerCase()) { alert('Gumamit ng Alyas na HINDI katulad ng Real Name mo.'); return; }
 
@@ -2201,7 +2323,8 @@ if (inquiryForm) {
       if (!appData.pendingInquiries) appData.pendingInquiries = [];
       appData.pendingInquiries.push(Object.assign({
         storeName, ownerName, contact, email, address,
-        styleType, initialQty, message, idPath, storePath, applicantType, area, priceZone, alias: isAgent ? storeName : '', accountCreated: true
+        styleType, initialQty, message, idPath, storePath, applicantType, area, priceZone,
+        ...(pinLoc ? { lat: pinLoc.lat, lng: pinLoc.lng, mapLink: 'https://www.google.com/maps?q=' + pinLoc.lat + ',' + pinLoc.lng } : {}), alias: isAgent ? storeName : '', accountCreated: true
       }, stamp()));
 
       const saved = await saveData();
@@ -2216,6 +2339,7 @@ if (inquiryForm) {
       $('inqIdPrev').style.display = 'none';
       $('inqStorePrev').style.display = 'none';
       window.selectApplicantType('Store Partner');
+      if (appMapCtl) appMapCtl.reset();
       window.closeApplicationDrawer();
     } finally {
       applying = false;
@@ -2319,7 +2443,7 @@ const isPersonalMsg = m => m && (m.kind === 'chat' || (!m.kind && !SYSTEM_MSG_RE
 
 // Render Dashboard
 function renderClientDashboard(store) {
-  try { _renderClientDashboardInner(store); } finally { applyStoreLock(store); }
+  try { _renderClientDashboardInner(store); renderLocationCard(store); } finally { applyStoreLock(store); }
 }
 
 // ===== LOCK: kapag Deactivated/Stopped ang tindahan, walang button na gagana maliban sa Logout (at pagbukas/pagtago ng mga seksyon) =====
