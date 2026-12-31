@@ -124,6 +124,8 @@ button:hover { background-color: #1b5e20; }
 .bo-sched input{flex:1;padding:7px;font-size:.82rem;min-width:0}
 .bo-sched button{width:auto;margin:0;padding:7px 10px;font-size:.75rem}
 </style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 </head>
 <body>
 <div id="testBanner" style="display:none;position:sticky;top:0;z-index:9998;background:#e65100;color:#fff;text-align:center;font-weight:bold;font-size:.85rem;padding:8px;">🧪 TESTING MODE — hiwalay na test data, hindi apektado ang LIVE</div>
@@ -131,7 +133,8 @@ button:hover { background-color: #1b5e20; }
     <span>🧹 Doctor's Whisk Broom - ADMIN</span>
     <button type="button" id="logoutBtn" onclick="handleAdminLogout()" style="background-color: #c62828; color: white; border: none; padding: 6px 12px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; cursor: pointer; display: none; width: auto; margin-top: 0;">Logout</button>
 </header>
-
+<!-- VERSION: Ver. Buwan.Araw.Taon.Titik. Palitan ang titik (A, B, C...) sa bawat bagong release sa parehong araw. -->
+<div id="appVersion" data-no-i18n style="text-align:center;font-size:.72rem;color:#64746a;margin:6px 0 0;letter-spacing:.3px;">Ver. 12.31.26.A</div>
 <div class="container">
 
     <div id="authScreen" class="card">
@@ -289,6 +292,15 @@ button:hover { background-color: #1b5e20; }
         <!-- TAB 4: INVENTORY -->
         <!-- TAB: DIRECT BUYERS -->
         <div id="buyersTab" class="tab-content">
+            <div class="card" style="padding:14px;">
+                <div class="bhead"><h2>🗺️ Mapa ng mga Client at Buyer</h2><button type="button" id="adminMapBtn" onclick="toggleAdminMap()">Buksan</button></div>
+                <div id="adminMapWrap" style="display:none;margin-top:8px;">
+                    <div class="bfilter" id="adminMapChips"></div>
+                    <div id="adminMap" style="height:340px;border-radius:12px;border:1px solid #bccdc2;position:relative;z-index:1;"></div>
+                    <p class="bnote" id="adminMapStat"></p>
+                    <p class="bnote">Pindutin ang pin para makita ang detalye at ang button na 🧭 Mag-direksyon.</p>
+                </div>
+            </div>
             <div class="card" style="padding:14px;">
                 <div class="bhead"><h2>📦 Mga Order <span id="buyerOrdersCount" style="font-size:.8rem;color:#558b2f;">(0)</span></h2><button type="button" onclick="loadBuyerOrders()">🔄 I-refresh</button></div>
                 <div class="bfilter" id="buyerFilterBar"></div>
@@ -944,7 +956,7 @@ window.publishBuyerDirectory = async function() {
         alert('⚠️ Hindi na-publish: ' + (err.code || err.message) + '\nTiyaking naka-set ang Firestore rules para sa "buyer_public".');
     }
 };
-const BUYER_STATUS = { Pending: ['🕒 Naghihintay', '#f57c00'], Approved: ['✅ Aprubado', '#2e7d32'], Delivering: ['🚚 Ihinahatid', '#0277bd'], Completed: ['🏁 Tapos na', '#455a64'], Rejected: ['❌ Tinanggihan', '#c62828'] };
+const BUYER_STATUS = { Pending: ['🕒 Naghihintay', '#f57c00'], Approved: ['✅ Aprubado', '#2e7d32'], Delivering: ['🚚 Ihinahatid', '#0277bd'], Delivered: ['📦 Naihatid · hinihintay ang buyer', '#6a1b9a'], Completed: ['🏁 Tapos na', '#455a64'], Rejected: ['❌ Tinanggihan', '#c62828'] };
 let buyerFilter = 'active';
 const openBuyerOrders = new Set();
 window.toggleBO = function(id, isOpen) { if (isOpen) openBuyerOrders.add(id); else openBuyerOrders.delete(id); };
@@ -952,9 +964,9 @@ window.setBuyerFilter = function(f) { buyerFilter = f; renderBuyerOrders(); };
 function renderBuyerOrders() {
     const list = document.getElementById('buyerOrdersList'); if (!list) return;
     const all = window.__buyerOrders || [];
-    const ACTIVE = ['Pending', 'Approved', 'Delivering'];
+    const ACTIVE = ['Pending', 'Approved', 'Delivering', 'Delivered'];
     const cnt = (f) => f === 'all' ? all.length : f === 'active' ? all.filter(o => ACTIVE.includes(o.status)).length : all.filter(o => o.status === f).length;
-    const chips = [['active', 'Aktibo'], ['Pending', 'Pending'], ['Approved', 'Aprubado'], ['Delivering', 'Hinahatid'], ['Completed', 'Tapos na'], ['Rejected', 'Tinanggihan'], ['all', 'Lahat']];
+    const chips = [['active', 'Aktibo'], ['Pending', 'Pending'], ['Approved', 'Aprubado'], ['Delivering', 'Hinahatid'], ['Delivered', 'Hinihintay ang buyer'], ['Completed', 'Tapos na'], ['Rejected', 'Tinanggihan'], ['all', 'Lahat']];
     const bar = document.getElementById('buyerFilterBar');
     if (bar) bar.innerHTML = chips.map(([k, l]) => `<button type="button" class="${buyerFilter === k ? 'on' : ''}" onclick="setBuyerFilter('${k}')">${l} (${cnt(k)})</button>`).join('');
     const q = (document.getElementById('buyerSearch')?.value || '').trim().toLowerCase();
@@ -969,7 +981,8 @@ function renderBuyerOrders() {
         const code6 = escH(o.id.slice(0, 6).toUpperCase());
         const btns = o.status === 'Pending' ? `<button type="button" class="btn-approve" onclick="setBuyerOrderStatus('${o.id}','Approved')">✅ Aprubahan</button><button type="button" class="btn-decline" style="margin-left:0" onclick="setBuyerOrderStatus('${o.id}','Rejected')">❌ Tanggihan</button>`
             : o.status === 'Approved' ? `<button type="button" class="btn-approve" onclick="setBuyerOrderStatus('${o.id}','Delivering')">🚚 Ihatid na</button>`
-            : o.status === 'Delivering' ? `<button type="button" class="btn-approve" onclick="setBuyerOrderStatus('${o.id}','Completed')">🏁 Tapos na</button>` : '';
+            : o.status === 'Delivering' ? `<button type="button" class="btn-approve" onclick="setBuyerOrderStatus('${o.id}','Delivered')">📦 Naihatid na (hintayin ang buyer)</button>`
+            : o.status === 'Delivered' ? `<div style="font-size:.8rem;color:#6a1b9a;font-weight:700;margin-bottom:6px;">⏳ Hinihintay na kumpirmahin ng buyer na natanggap na niya.</div><button type="button" class="btn-decline" style="margin-left:0" onclick="if(confirm('Pilitin ang Tapos na kahit hindi pa nagkukumpirma ang buyer?'))setBuyerOrderStatus('${o.id}','Completed')">🏁 Tapos na (admin override)</button>` : '';
         const notif = o.pickupReady ? '✅ FOR PICKUP' : pickup ? '🕒 Naka-schedule, hindi pa ready' : '⏳ Unavailable pa';
         return `<details class="bo" style="border-left-color:${st[1]};" ${openBuyerOrders.has(o.id) ? 'open' : ''} ontoggle="toggleBO('${o.id}',this.open)">
             <summary>
@@ -979,7 +992,7 @@ function renderBuyerOrders() {
             <div class="bo-body">
                 🧹 ${(o.items || []).map(i => `${escH(i.style)} × ${i.qty} (₱${i.price})`).join(', ')}<br>
                 📞 ${escH(o.phone)} · ✉️ ${escH(o.email)}<br>
-                📍 ${escH(o.address)}${o.mapLink ? ` · <a href="${escH(o.mapLink)}" target="_blank" rel="noopener noreferrer">🗺️ Mapa</a>` : ''}<br>
+                📍 ${escH(o.address)}${o.mapLink ? ` · <a href="${escH(o.mapLink)}" target="_blank" rel="noopener noreferrer">🗺️ Mapa</a>` : ` · <a href="${gmapSearch(o.address)}" target="_blank" rel="noopener noreferrer">🗺️ Hanapin sa Mapa</a>`}<br>
                 🏷️ Regular ₱${regular.toLocaleString()} · 🪙 Gamit ${Number(o.coinsRequested || 0)} · Credit ${Number(o.coinsEarned || 0)}${o.note ? `<br>📝 ${escH(o.note)}` : ''}<br>
                 <small style="color:#889;">${new Date(o.createdAt || 0).toLocaleString()} · ID: ${escH(o.id)}</small>
                 <div class="btn-group">${btns}<button type="button" class="btn-approve" style="background:#5e35b1;" onclick="prepBuyerReset('${escH(o.email)}')">🔑 Reset Password</button></div>
@@ -1008,7 +1021,7 @@ async function loadBuyerOrders(silent) {
         const bd = document.getElementById('buyerTabBadge'); if (bd) { bd.textContent = pend; bd.style.display = pend ? 'inline-block' : 'none'; }
         const cnt = document.getElementById('buyerOrdersCount'); if (cnt) cnt.textContent = `(${orders.length})`;
         if (!list) return;
-        window.__buyerOrders = orders; renderBuyerOrders();
+        window.__buyerOrders = orders; renderBuyerOrders(); if (window.renderAdminMap) renderAdminMap();
     } catch (err) {
         console.error(err);
         if (silent !== true && list) list.innerHTML = '<p style="font-size:.85rem;color:#c62828;">⚠️ Hindi makuha ang mga order: ' + escH(err.code || err.message) + '. Tiyaking naka-set ang Firestore rules para sa buyer orders.</p>';
@@ -1171,7 +1184,7 @@ window.setBuyerOrderStatus = async function(id, status) {
         const order = orderSnap.data();
         const slotRef = order.pickupDate && order.slotNumber ? doc(db, slotCol, order.pickupDate + '_' + order.slotNumber) : null;
         if (status === 'Rejected' && slotRef) await tx.get(slotRef);
-        const transitions = {Pending:['Approved','Rejected'],Approved:['Delivering','Rejected'],Delivering:['Completed','Rejected']};
+        const transitions = {Pending:['Approved','Rejected'],Approved:['Delivering','Rejected'],Delivering:['Delivered','Rejected'],Delivered:['Completed']};
         if (!(transitions[order.status] || []).includes(status)) throw new Error('Invalid status transition');
         if (!order.buyerUid) {
           // Old orders without wallet account: preserve previous workflow, no coins.
@@ -1190,12 +1203,12 @@ window.setBuyerOrderStatus = async function(id, status) {
           balance -= requested;
         }
         if (status === 'Rejected' && alreadySpent > 0) balance += alreadySpent;
-        if (status === 'Completed' && !order.coinsCredited) balance += earned;
+        if ((status === 'Delivered' || status === 'Completed') && !order.coinsCredited) balance += earned;
         if (balance < 0) throw new Error('Invalid coin balance');
         const updates = {status,updatedAt:Date.now()};
         if (status === 'Approved') updates.coinsSpent=requested;
         if (status === 'Rejected') updates.coinsSpent=0;
-        if (status === 'Completed') {updates.coinsCredited=true;updates.coinsEarned=earned;}
+        if ((status === 'Delivered' || status === 'Completed') && !order.coinsCredited) {updates.coinsCredited=true;updates.coinsEarned=earned;}
         tx.update(orderRef,updates);
         if(status==='Rejected'&&slotRef)tx.delete(slotRef);
         tx.set(walletRef,{balance,updatedAt:Date.now()}, {merge:true});
@@ -1675,6 +1688,62 @@ window.toggleStoreCollectionStatus = async function(index) {
     await saveToCloud();
 };
 
+// ===== MAPA NG MGA CLIENT AT BUYER (Leaflet + OpenStreetMap) =====
+let adminMap = null, adminLayer = null;
+const mapShow = { buyer: true, store: true, app: false };
+function gmapDir(lat, lng) { return 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng; }
+function gmapSearch(a) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(a || ''); }
+function mapIcon(color, emoji) {
+  return L.divIcon({ className: '', html: `<div style="background:${color};color:#fff;border:2px solid #fff;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 1px 4px rgba(0,0,0,.45)">${emoji}</div>`, iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14] });
+}
+function pinOf(o) {
+  if (typeof o.lat === 'number' && typeof o.lng === 'number') return [o.lat, o.lng];
+  const m = /[?&]q=(-?\d+\.?\d*),(-?\d+\.?\d*)/.exec(o.mapLink || '');
+  return m ? [Number(m[1]), Number(m[2])] : null;
+}
+window.toggleAdminMap = function() {
+  const w = document.getElementById('adminMapWrap'), b = document.getElementById('adminMapBtn');
+  const open = w.style.display === 'none';
+  w.style.display = open ? 'block' : 'none';
+  b.textContent = open ? 'Itago' : 'Buksan';
+  window.__adminMapOpen = open;
+  if (open) renderAdminMap();
+};
+window.setMapLayer = function(k) { mapShow[k] = !mapShow[k]; renderAdminMap(); };
+window.renderAdminMap = function() {
+  if (!window.__adminMapOpen) return;
+  const stat = document.getElementById('adminMapStat');
+  if (!window.L) { if (stat) stat.textContent = '⚠️ Hindi ma-load ang mapa. Suriin ang internet.'; return; }
+  const el = document.getElementById('adminMap');
+  if (!adminMap) {
+    adminMap = L.map(el).setView([12.9742, 124.0056], 11);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(adminMap);
+    adminLayer = L.layerGroup().addTo(adminMap);
+  }
+  setTimeout(() => adminMap.invalidateSize(), 120);
+  adminLayer.clearLayers();
+  const pts = [], missing = { buyer: 0, store: 0, app: 0 };
+  const add = (kind, o, color, emoji, title, extra) => {
+    const p = pinOf(o);
+    if (!p) { missing[kind]++; return; }
+    pts.push(p);
+    L.marker(p, { icon: mapIcon(color, emoji) }).addTo(adminLayer).bindPopup(
+      `<b>${escH(title)}</b><br>${extra}📍 ${escH(o.address || '')}<br><a href="${gmapDir(p[0], p[1])}" target="_blank" rel="noopener noreferrer">🧭 Mag-direksyon (Google Maps)</a>`);
+  };
+  const LIVE = ['Pending', 'Approved', 'Delivering', 'Delivered'];
+  if (mapShow.buyer) (window.__buyerOrders || []).filter(o => LIVE.includes(o.status)).forEach(o =>
+    add('buyer', o, '#1565c0', '🛒', o.name || 'Buyer', `🎟️ ${escH(String(o.id).slice(0, 6).toUpperCase())} · ${escH(o.status)} · ₱${(Number(o.total) || 0).toLocaleString()}<br>📞 ${escH(o.phone || '')}<br>`));
+  if (mapShow.store) (appData.consignments || []).forEach(c =>
+    add('store', c, '#2e7d32', '🏪', c.storeName || 'Tindahan', `👤 ${escH(c.ownerName || '')}<br>📞 ${escH(c.contact || '')}<br>`));
+  if (mapShow.app) (appData.pendingInquiries || []).forEach(q =>
+    add('app', q, '#ef6c00', '📥', (q.storeName || 'Aplikante') + ' (Aplikasyon)', `👤 ${escH(q.ownerName || '')}<br>📞 ${escH(q.contact || '')}<br>`));
+  if (pts.length) adminMap.fitBounds(pts, { padding: [30, 30], maxZoom: 16 });
+  const chips = document.getElementById('adminMapChips');
+  if (chips) chips.innerHTML = [['buyer', '🛒 Buyer Orders'], ['store', '🏪 Mga Client'], ['app', '📥 Aplikante']].map(([k, l]) => `<button type="button" class="${mapShow[k] ? 'on' : ''}" onclick="setMapLayer('${k}')">${l}</button>`).join('');
+  const miss = missing.buyer + missing.store + missing.app;
+  if (stat) stat.textContent = `${pts.length} pin ang nasa mapa.` + (miss ? ` ${miss} ang walang pin pa (hindi lalabas dito).` : '');
+};
+
 function renderApp() {
     if (!auth.currentUser) return;
 
@@ -1716,7 +1785,7 @@ function renderApp() {
                     ? `<strong>🤝 Alyas: ${inq.alias || inq.storeName}</strong> | 👤 Tunay na pangalan (pribado): <strong>${inq.ownerName}</strong><br>`
                     : `<strong>🏪 ${inq.storeName}</strong> (May-ari: ${inq.ownerName})<br>`}
                 📞 Contact: ${inq.contact} | 📧 Email: <strong style="color:#2e7d32;">${inq.email || 'Wala'}</strong><br>
-                📍 Address: <strong>${inq.address || 'Walang ibinigay na address'}</strong> | 🗺️ Area: <strong>${inq.area || 'Walang area'}</strong> (${zoneOfRec(inq) === 'labas' ? 'Labas ng Sorsogon' : 'Sorsogon'}) | 🎁 Istilo: ${inq.styleType}<br>
+                📍 Address: <strong>${inq.address || 'Walang ibinigay na address'}</strong>${pinOf(inq) ? ` · <a href="${gmapDir(pinOf(inq)[0], pinOf(inq)[1])}" target="_blank" rel="noopener noreferrer">🗺️ Mapa</a>` : ''} | 🗺️ Area: <strong>${inq.area || 'Walang area'}</strong> (${zoneOfRec(inq) === 'labas' ? 'Labas ng Sorsogon' : 'Sorsogon'}) | 🎁 Istilo: ${inq.styleType}<br>
                 📦 Hiniling na Qty: <strong>${inq.initialQty || inq.qty || 5} pcs</strong><br>
                 💬 <strong>Mensahe/Inquiry:</strong> <span style="color:#333; font-style:italic;">"${inq.message || inq.notes || 'Walang mensahe'}"</span><br>
                 ${appPhotosHtml(inq.idPath, inq.storePath, inq.applicantType === 'Sales Partner Agent')}
@@ -2043,7 +2112,7 @@ function renderApp() {
                 </div>
             </div>
             <div style="font-size: 0.8rem; color: #555; margin-top: 4px;">
-                <span>📍 Address: <strong>${item.address || 'Walang nakalagay na address'}</strong> | 👤 May-ari: <strong>${item.ownerName || 'N/A'}</strong><br>${item.personalEmail ? `📧 Email: <strong style="color:#2e7d32;">${item.email || 'N/A'}</strong> <span style="font-size:0.7rem;color:#888;">(personal email ng client)</span>` : `🔑 Login: <strong>${item.email || 'N/A'}</strong><br>📧 Totoong Email: ${item.contactEmail ? `<strong style="color:#2e7d32;">${item.contactEmail}</strong> <span style="font-size:0.7rem;color:#888;">(${item.contactEmailUpdated || ''})</span>` : '<strong style="color:#c62828;">Wala pa</strong>'}`}<br>💳 Terms: <strong>${PAY_TERMS[termOf(item)].label}</strong>${pendingTotal > 0 ? `<br>⏳ Nakabinbing benta: <strong>₱${pendingTotal.toLocaleString()}</strong>` : ''}</span>
+                <span>📍 Address: <strong>${item.address || 'Walang nakalagay na address'}</strong>${pinOf(item) ? ` · <a href="${gmapDir(pinOf(item)[0], pinOf(item)[1])}" target="_blank" rel="noopener noreferrer">🗺️ Mapa</a>` : ''} | 👤 May-ari: <strong>${item.ownerName || 'N/A'}</strong><br>${item.personalEmail ? `📧 Email: <strong style="color:#2e7d32;">${item.email || 'N/A'}</strong> <span style="font-size:0.7rem;color:#888;">(personal email ng client)</span>` : `🔑 Login: <strong>${item.email || 'N/A'}</strong><br>📧 Totoong Email: ${item.contactEmail ? `<strong style="color:#2e7d32;">${item.contactEmail}</strong> <span style="font-size:0.7rem;color:#888;">(${item.contactEmailUpdated || ''})</span>` : '<strong style="color:#c62828;">Wala pa</strong>'}`}<br>💳 Terms: <strong>${PAY_TERMS[termOf(item)].label}</strong>${pendingTotal > 0 ? `<br>⏳ Nakabinbing benta: <strong>₱${pendingTotal.toLocaleString()}</strong>` : ''}</span>
             </div>
             ${isStoppedStatus ? `<div style="margin-top:8px;padding:8px;background:#ffebee;border:1px solid #ef9a9a;border-radius:8px;">
                 <div style="font-size:.78rem;color:#b71c1c;margin-bottom:6px;">⛔ Naka-deactivate at naka-lock ang Client Dashboard ng tindahang ito.</div>
@@ -2299,6 +2368,7 @@ window.approveInquiryWithPassword = async function(inqIdx) {
             authStatus: 'active',
             paymentTerms: payTerm,
             address: inq.address || '',
+            ...(typeof inq.lat === 'number' && typeof inq.lng === 'number' ? { lat: inq.lat, lng: inq.lng, mapLink: inq.mapLink || '' } : {}),
             // Dinala mula sa aplikasyon (path lang sa Firebase Storage): 1 Valid ID at Store Front
             idPath: inq.idPath || '',
             storePath: inq.storePath || '',
